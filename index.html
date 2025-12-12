@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture Solution Document Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'neutral',
+            securityLevel: 'loose'
+        });
+        window.mermaid = mermaid;
+    </script>
+    <style>
+        :root {
+            --primary-dark: #1a2332;
+            --primary-medium: #2d3e50;
+            --accent-gold: #d4af37;
+            --accent-gold-dim: #b8941f;
+            --bg-light: #f8f9fa;
+            --bg-card: #ffffff;
+            --text-primary: #1a2332;
+            --text-secondary: #5a6c7d;
+            --border-color: #e1e8ed;
+            --shadow-sm: 0 2px 4px rgba(26, 35, 50, 0.08);
+            --shadow-md: 0 4px 12px rgba(26, 35, 50, 0.12);
+            --shadow-lg: 0 8px 24px rgba(26, 35, 50, 0.16);
+        }
+
+        .dark {
+            --primary-dark: #f8f9fa;
+            --primary-medium: #e1e8ed;
+            --accent-gold: #f4d03f;
+            --accent-gold-dim: #d4af37;
+            --bg-light: #0f1419;
+            --bg-card: #1a2332;
+            --text-primary: #f8f9fa;
+            --text-secondary: #b8c5d0;
+            --border-color: #2d3e50;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-medium) 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-gold);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .project-details {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--accent-gold);
+        }
+
+        .project-details h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .ai-generate-btn {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dim) 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+        }
+
+        .ai-generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .ai-generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .ai-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: var(--bg-light);
+            border-left: 4px solid var(--accent-gold);
+            display: none;
+        }
+
+        .ai-status.show {
+            display: block;
+        }
+
+        .ai-status.error {
+            border-left-color: #e74c3c;
+        }
+
+        .ai-status h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .ai-status p {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .diagram-container {
+            margin-top: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .diagram-preview {
+            padding: 1.5rem;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .diagram-toggle {
+            display: flex;
+            background: var(--bg-light);
+            border-top: 2px solid var(--border-color);
+        }
+
+        .diagram-tab {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .diagram-tab.active {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .diagram-tab:hover:not(.active) {
+            background: var(--border-color);
+        }
+
+        .diagram-code {
+            display: none;
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+
+        .diagram-code.active {
+            display: block;
+        }
+
+        .diagram-code textarea {
+            width: 100%;
+            min-height: 200px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: #ffffff;
+            color: #2d3e50;
+        }
+
+        .diagram-actions {
+            padding: 0.5rem 1rem;
+            background: var(--bg-light);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .diagram-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .diagram-btn-primary {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .diagram-btn-primary:hover {
+            background: var(--accent-gold-dim);
+        }
+
+        .diagram-btn-secondary {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .diagram-btn-secondary:hover {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .section {
+            background: var(--bg-card);
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            padding: 1.5rem 2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--border-color);
+            transition: background 0.2s ease;
+        }
+
+        .section-header:hover {
+            background: var(--bg-light);
+        }
+
+        .section-header h3 {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gold);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .chevron {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s ease;
+            color: var(--accent-gold);
+        }
+
+        .section.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+
+        .section.expanded .section-content {
+            max-height: 5000px;
+            padding: 2rem;
+        }
+
+        .subsection {
+            margin-bottom: 1.5rem;
+        }
+
+        .subsection h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .subsection textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Work Sans', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        .subsection textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+
+        .actions {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 1000;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-md);
+            font-family: 'Work Sans', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-gold-dim);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 2px solid var(--accent-gold);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-gold);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-color);
+            z-index: 1001;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-gold);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .project-details,
+            .section-content {
+                padding: 1.5rem;
+            }
+
+            .actions {
+                bottom: 1rem;
+                right: 1rem;
+                flex-direction: column;
+            }
+
+            .btn {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        .export-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .export-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <h1>Architecture Solution Document Builder</h1>
+            <p>Create comprehensive, board-ready architectural documentation for your projects</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="project-details">
+            <h2>Project Details</h2>
+            <div class="form-group">
+                <label for="projectName">Project Name</label>
+                <input type="text" id="projectName" placeholder="Enter your project name">
+            </div>
+            <div class="form-group">
+                <label for="projectDescription">Brief Description</label>
+                <textarea id="projectDescription" placeholder="Provide a brief overview of your project"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="companyName">Company/Organization</label>
+                <input type="text" id="companyName" placeholder="Your company name">
+            </div>
+            <div class="form-group">
+                <label for="documentDate">Document Date</label>
+                <input type="date" id="documentDate">
+            </div>
+            <button class="ai-generate-btn" onclick="generateWithAI()" id="aiGenerateBtn">
+                ✨ Generate with AI
+            </button>
+            <div class="ai-status" id="aiStatus">
+                <h3 id="aiStatusTitle">Generating...</h3>
+                <p id="aiStatusMessage">AI is analyzing your project and filling in the sections...</p>
+            </div>
+        </div>
+
+        <div id="sectionsContainer"></div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-secondary" onclick="expandAll()">Expand All</button>
+        <button class="btn btn-primary" onclick="exportDocument()">Export Document</button>
+    </div>
+
+    <div class="export-modal" id="exportModal">
+        <div class="modal-content">
+            <h2>Export Document</h2>
+            <p>Your architectural solution document is ready to export. Choose an option:</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="downloadHTML()">Download HTML</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Set default date to today
+        document.getElementById('documentDate').valueAsDate = new Date();
+
+        const sections = [
+            {
+                title: "Executive Summary",
+                fields: [
+                    "Purpose of the solution",
+                    "Business problem being addressed",
+                    "Key objectives and expected outcomes",
+                    "Strategic alignment with company goals",
+                    "High-level benefits and value proposition"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Scope",
+                fields: [
+                    "In-scope functionality/features",
+                    "Out-of-scope items",
+                    "Assumptions and constraints",
+                    "Stakeholders impacted"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Architecture Overview",
+                fields: [
+                    "High-level system architecture diagram",
+                    "Components and their interactions",
+                    "Deployment architecture (cloud, on-prem, hybrid)",
+                    "Technology stack (platforms, frameworks, tools)"
+                ],
+                diagrams: [0]  // First field is a diagram
+            },
+            {
+                title: "Solution Components",
+                fields: [
+                    "Applications / Modules / Microservices",
+                    "Data stores (databases, data lakes, warehouses)",
+                    "Integration layers (APIs, middleware, messaging)",
+                    "Security components (identity, access management, encryption)",
+                    "Monitoring and logging components"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Data Architecture",
+                fields: [
+                    "Key data entities and relationships",
+                    "Data flow and lifecycle",
+                    "Storage strategy (structured vs. unstructured, retention)",
+                    "Data governance, privacy, and compliance considerations"
+                ],
+                diagrams: [1]  // Second field is a diagram (data flow)
+            },
+            {
+                title: "Security and Compliance",
+                fields: [
+                    "Authentication and authorization methods",
+                    "Data protection and encryption standards",
+                    "Regulatory and compliance requirements (POPI, GDPR, HIPAA, etc.)",
+                    "Audit and monitoring approach"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Environment Strategy",
+                fields: [
+                    "Development, test, UAT, and production environments",
+                    "Environment isolation and management",
+                    "Deployment pipeline overview (CI/CD)"
+                ],
+                diagrams: [2]  // Third field is a diagram (CI/CD pipeline)
+            },
+            {
+                title: "Integration Strategy",
+                fields: [
+                    "Internal systems integration",
+                    "External systems/API dependencies",
+                    "Integration patterns (synchronous, asynchronous, event-driven)"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Solution Governance",
+                fields: [
+                    "Roles and responsibilities (admins, makers, users, external partners)",
+                    "Change management approach",
+                    "Monitoring, reporting, and analytics strategy",
+                    "Operational model (support, escalation paths, SLAs)"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Licensing and Cost Overview",
+                fields: [
+                    "Required licenses per component (applications, platforms, add-ons)",
+                    "Estimated subscription or one-time costs",
+                    "Cost optimization strategies"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Risks and Mitigation",
+                fields: [
+                    "Technical risks (dependencies, scalability, performance)",
+                    "Operational risks (maintenance, adoption)",
+                    "Mitigation strategies and contingency plans"
+                ],
+                diagrams: []
+            },
+            {
+                title: "Roadmap / Next Steps",
+                fields: [
+                    "Implementation phases and milestones",
+                    "Key dependencies and prerequisites",
+                    "Timelines and deliverables"
+                ],
+                diagrams: [0]  // First field is a diagram (roadmap/gantt)
+            },
+            {
+                title: "Appendices / Supporting Materials",
+                fields: [
+                    "Detailed architecture diagrams",
+                    "Data flow diagrams",
+                    "API or integration details",
+                    "Glossary of terms"
+                ],
+                diagrams: [0, 1]  // First two fields are diagrams
+            }
+        ];
+
+        function renderSections() {
+            const container = document.getElementById('sectionsContainer');
+            container.innerHTML = '';
+
+            sections.forEach((section, index) => {
+                const sectionEl = document.createElement('div');
+                sectionEl.className = 'section';
+                sectionEl.innerHTML = `
+                    <div class="section-header" onclick="toggleSection(${index})">
+                        <h3>
+                            <span class="section-number">${index + 1}</span>
+                            ${section.title}
+                        </h3>
+                        <svg class="chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                    <div class="section-content">
+                        ${section.fields.map((field, fieldIndex) => {
+                            const isDiagram = section.diagrams.includes(fieldIndex);
+                            return `
+                                <div class="subsection">
+                                    <h4>${field}</h4>
+                                    <textarea
+                                        id="section_${index}_field_${fieldIndex}"
+                                        placeholder="${isDiagram ? 'Mermaid diagram code will appear here...' : 'Enter details for: ' + field}"
+                                        oninput="updateProgress()"
+                                        style="${isDiagram ? 'display: none;' : ''}"
+                                    ></textarea>
+                                    ${isDiagram ? `
+                                        <div class="diagram-container" id="diagram_${index}_${fieldIndex}">
+                                            <div class="diagram-preview" id="preview_${index}_${fieldIndex}">
+                                                <p style="color: #888;">Diagram will appear here after AI generation or manual input</p>
+                                            </div>
+                                            <div class="diagram-toggle">
+                                                <button class="diagram-tab active" onclick="switchDiagramTab(${index}, ${fieldIndex}, 'preview')">Preview</button>
+                                                <button class="diagram-tab" onclick="switchDiagramTab(${index}, ${fieldIndex}, 'code')">Code</button>
+                                            </div>
+                                            <div class="diagram-code" id="code_${index}_${fieldIndex}">
+                                                <textarea
+                                                    id="mermaid_${index}_${fieldIndex}"
+                                                    placeholder="Enter Mermaid diagram code here..."
+                                                    oninput="debouncedRenderDiagram(${index}, ${fieldIndex})"
+                                                ></textarea>
+                                                <div class="diagram-actions">
+                                                    <button class="diagram-btn diagram-btn-primary" onclick="renderDiagram(${index}, ${fieldIndex})">Update Preview</button>
+                                                    <button class="diagram-btn diagram-btn-secondary" onclick="generateDiagramAI(${index}, ${fieldIndex}, '${field.replace(/'/g, "\\'")}')">✨ Generate with AI</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                container.appendChild(sectionEl);
+            });
+
+            updateProgress();
+        }
+
+        function switchDiagramTab(sectionIdx, fieldIdx, tab) {
+            const container = document.getElementById(`diagram_${sectionIdx}_${fieldIdx}`);
+            const previewTab = container.querySelectorAll('.diagram-tab')[0];
+            const codeTab = container.querySelectorAll('.diagram-tab')[1];
+            const codeDiv = document.getElementById(`code_${sectionIdx}_${fieldIdx}`);
+
+            if (tab === 'preview') {
+                previewTab.classList.add('active');
+                codeTab.classList.remove('active');
+                codeDiv.classList.remove('active');
+            } else {
+                previewTab.classList.remove('active');
+                codeTab.classList.add('active');
+                codeDiv.classList.add('active');
+            }
+        }
+
+        let renderTimeout;
+        function debouncedRenderDiagram(sectionIdx, fieldIdx) {
+            clearTimeout(renderTimeout);
+            renderTimeout = setTimeout(() => renderDiagram(sectionIdx, fieldIdx), 1000);
+        }
+
+        async function renderDiagram(sectionIdx, fieldIdx) {
+            const mermaidCode = document.getElementById(`mermaid_${sectionIdx}_${fieldIdx}`).value;
+            const previewDiv = document.getElementById(`preview_${sectionIdx}_${fieldIdx}`);
+
+            if (!mermaidCode.trim()) {
+                previewDiv.innerHTML = '<p style="color: #888;">Enter Mermaid code to see the diagram</p>';
+                return;
+            }
+
+            try {
+                previewDiv.innerHTML = `<div class="mermaid">${mermaidCode}</div>`;
+                await window.mermaid.run({
+                    querySelector: `#preview_${sectionIdx}_${fieldIdx} .mermaid`
+                });
+
+                // Store in hidden textarea for export
+                const textarea = document.getElementById(`section_${sectionIdx}_field_${fieldIdx}`);
+                textarea.value = mermaidCode;
+                updateProgress();
+            } catch (error) {
+                previewDiv.innerHTML = `<p style="color: #e74c3c;">Error rendering diagram: ${error.message}</p>`;
+                console.error('Mermaid error:', error);
+            }
+        }
+
+        function toggleSection(index) {
+            const sectionElements = document.querySelectorAll('.section');
+            sectionElements[index].classList.toggle('expanded');
+        }
+
+        function expandAll() {
+            const sectionElements = document.querySelectorAll('.section');
+            const allExpanded = Array.from(sectionElements).every(el => el.classList.contains('expanded'));
+
+            sectionElements.forEach(el => {
+                if (allExpanded) {
+                    el.classList.remove('expanded');
+                } else {
+                    el.classList.add('expanded');
+                }
+            });
+
+            event.target.textContent = allExpanded ? 'Expand All' : 'Collapse All';
+        }
+
+        function updateProgress() {
+            const allTextareas = document.querySelectorAll('textarea');
+            const projectInputs = document.querySelectorAll('.project-details input, .project-details textarea');
+
+            let totalFields = allTextareas.length + projectInputs.length;
+            let filledFields = 0;
+
+            allTextareas.forEach(textarea => {
+                if (textarea.value.trim() !== '') filledFields++;
+            });
+
+            projectInputs.forEach(input => {
+                if (input.value.trim() !== '') filledFields++;
+            });
+
+            const progress = (filledFields / totalFields) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function exportDocument() {
+            document.getElementById('exportModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('exportModal').classList.remove('show');
+        }
+
+        function downloadHTML() {
+            const projectName = document.getElementById('projectName').value || 'Untitled Project';
+            const projectDescription = document.getElementById('projectDescription').value;
+            const companyName = document.getElementById('companyName').value;
+            const documentDate = document.getElementById('documentDate').value;
+
+            const mermaidScript = '<script type="module">\n        import mermaid from \'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs\';\n        mermaid.initialize({\n            startOnLoad: true,\n            theme: \'neutral\',\n            securityLevel: \'loose\'\n        });\n    <' + '/script>';
+
+            let htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${projectName} - Architecture Solution Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    ${mermaidScript}
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: #f8f9fa;
+            color: #1a2332;
+            line-height: 1.6;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%);
+            color: white;
+            padding: 3rem 2rem;
+            box-shadow: 0 4px 12px rgba(26, 35, 50, 0.12);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #d4af37;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            margin: 0.3rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .project-overview {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(26, 35, 50, 0.12);
+            margin-bottom: 2rem;
+            border-left: 4px solid #d4af37;
+        }
+
+        .project-overview h2 {
+            color: #1a2332;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .project-overview-content {
+            color: #5a6c7d;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .section {
+            background: white;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(26, 35, 50, 0.08);
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            padding: 1.5rem 2rem;
+            background: white;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .section-header h3 {
+            font-size: 1.4rem;
+            color: #1a2332;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #d4af37;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .section-content {
+            padding: 2rem;
+        }
+
+        .subsection {
+            margin-bottom: 1.5rem;
+        }
+
+        .subsection h4 {
+            color: #1a2332;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .subsection-content {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+            color: #2d3e50;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .diagram-container {
+            margin-top: 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .section {
+                box-shadow: none;
+                border: 1px solid #e1e8ed;
+            }
+            .header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .section-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>${projectName}</h1>
+            <p><strong>Architecture Solution Document</strong></p>
+            ${companyName ? `<p>${companyName}</p>` : ''}
+            ${documentDate ? `<p>Date: ${new Date(documentDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>` : ''}
+        </div>
+    </div>
+
+    <div class="container">
+        ${projectDescription ? `
+        <div class="project-overview">
+            <h2>Project Overview</h2>
+            <div class="project-overview-content">${projectDescription}</div>
+        </div>
+        ` : ''}
+`;
+
+            sections.forEach((section, sectionIndex) => {
+                htmlContent += `
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">${sectionIndex + 1}</span>
+                    ${section.title}
+                </h3>
+            </div>
+            <div class="section-content">`;
+
+                section.fields.forEach((field, fieldIndex) => {
+                    const value = document.getElementById(`section_${sectionIndex}_field_${fieldIndex}`).value;
+                    const isDiagram = section.diagrams.includes(fieldIndex);
+
+                    if (value.trim() !== '') {
+                        htmlContent += `
+                <div class="subsection">
+                    <h4>${field}</h4>`;
+
+                        if (isDiagram) {
+                            // For diagrams, render the mermaid code
+                            htmlContent += `
+                    <div class="diagram-container">
+                        <div class="mermaid">${value}</div>
+                    </div>`;
+                        } else {
+                            // For text content
+                            htmlContent += `
+                    <div class="subsection-content">${value}</div>`;
+                        }
+
+                        htmlContent += `
+                </div>`;
+                    }
+                });
+
+                htmlContent += `
+            </div>
+        </div>`;
+            });
+
+            htmlContent += `
+    </div>
+</body>
+</html>`;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${projectName.replace(/[^a-z0-9]/gi, '_')}_Architecture_Document.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            closeModal();
+        }
+
+        // Register AI handler
+        window.Poe.registerHandler("architecture-handler", (result, context) => {
+            const msg = result.responses[0];
+            const statusDiv = document.getElementById('aiStatus');
+            const statusTitle = document.getElementById('aiStatusTitle');
+            const statusMessage = document.getElementById('aiStatusMessage');
+            const generateBtn = document.getElementById('aiGenerateBtn');
+
+            if (msg.status === "error") {
+                statusDiv.classList.add('error');
+                statusTitle.innerHTML = '❌ Error';
+                statusMessage.textContent = 'Failed to generate document: ' + msg.statusText;
+                generateBtn.disabled = false;
+            } else if (msg.status === "incomplete") {
+                statusTitle.innerHTML = '<span class="spinner"></span>Generating...';
+                statusMessage.textContent = 'AI is analyzing your project and filling in the sections...';
+            } else if (msg.status === "complete") {
+                try {
+                    // Extract JSON from response (handle cases with markdown or extra text)
+                    let jsonContent = msg.content.trim();
+
+                    // Try to extract JSON from markdown code blocks
+                    const jsonMatch = jsonContent.match(/```json\s*([\s\S]*?)\s*```/);
+                    if (jsonMatch) {
+                        jsonContent = jsonMatch[1];
+                    } else {
+                        // Try to find JSON object in the text
+                        const objectMatch = jsonContent.match(/\{[\s\S]*\}/);
+                        if (objectMatch) {
+                            jsonContent = objectMatch[0];
+                        }
+                    }
+
+                    // Parse the JSON response
+                    const data = JSON.parse(jsonContent);
+
+                    // Fill in all the fields
+                    sections.forEach((section, sectionIndex) => {
+                        section.fields.forEach((field, fieldIndex) => {
+                            const fieldId = `section_${sectionIndex}_field_${fieldIndex}`;
+                            const textarea = document.getElementById(fieldId);
+                            const isDiagram = section.diagrams.includes(fieldIndex);
+
+                            if (textarea && data.sections && data.sections[sectionIndex] && data.sections[sectionIndex].fields[fieldIndex]) {
+                                const content = data.sections[sectionIndex].fields[fieldIndex];
+
+                                if (isDiagram) {
+                                    // Handle diagram fields
+                                    const mermaidTextarea = document.getElementById(`mermaid_${sectionIndex}_${fieldIndex}`);
+                                    if (mermaidTextarea) {
+                                        mermaidTextarea.value = content;
+                                        renderDiagram(sectionIndex, fieldIndex);
+                                    }
+                                } else {
+                                    // Handle regular text fields
+                                    textarea.value = content;
+                                }
+                            }
+                        });
+                    });
+
+                    updateProgress();
+
+                    statusDiv.classList.remove('error');
+                    statusTitle.innerHTML = '✅ Complete!';
+                    statusMessage.textContent = 'Your architecture document has been generated successfully. Review and edit as needed.';
+
+                    // Hide status after 5 seconds
+                    setTimeout(() => {
+                        statusDiv.classList.remove('show');
+                    }, 5000);
+
+                    // Expand all sections to show generated content
+                    const sectionElements = document.querySelectorAll('.section');
+                    sectionElements.forEach(el => el.classList.add('expanded'));
+                    document.querySelector('.actions .btn-secondary').textContent = 'Collapse All';
+
+                } catch (e) {
+                    statusDiv.classList.add('error');
+                    statusTitle.innerHTML = '❌ Error';
+                    statusMessage.textContent = 'Failed to parse AI response: ' + e.message + '. The AI may not have returned valid JSON. Please try again.';
+                    console.error('Parse error:', e);
+                    console.log('Response content:', msg.content);
+                }
+
+                generateBtn.disabled = false;
+            }
+        });
+
+        async function generateWithAI() {
+            const projectDescription = document.getElementById('projectDescription').value;
+            const projectName = document.getElementById('projectName').value;
+            const companyName = document.getElementById('companyName').value;
+
+            if (!projectDescription.trim()) {
+                showCustomAlert('Please provide a project description before generating with AI.');
+                return;
+            }
+
+            const statusDiv = document.getElementById('aiStatus');
+            const statusTitle = document.getElementById('aiStatusTitle');
+            const statusMessage = document.getElementById('aiStatusMessage');
+            const generateBtn = document.getElementById('aiGenerateBtn');
+
+            // Show loading state
+            statusDiv.classList.remove('error');
+            statusDiv.classList.add('show');
+            statusTitle.innerHTML = '<span class="spinner"></span>Generating...';
+            statusMessage.textContent = 'AI is analyzing your project and filling in the sections...';
+            generateBtn.disabled = true;
+
+            // Build the structure for the AI to understand
+            const structure = sections.map((section, sectionIndex) => {
+                return {
+                    sectionIndex,
+                    title: section.title,
+                    fields: section.fields,
+                    diagrams: section.diagrams
+                };
+            });
+
+            const prompt = `You are an expert solution architect creating a comprehensive architecture solution document.
+
+Project Details:
+- Project Name: ${projectName || 'Not specified'}
+- Company: ${companyName || 'Not specified'}
+- Description: ${projectDescription}
+
+Please generate detailed, professional content for each field in this architecture document. The document should be board-ready and executive-friendly.
+
+Structure:
+${JSON.stringify(structure, null, 2)}
+
+CRITICAL INSTRUCTIONS:
+1. You MUST respond with ONLY valid JSON - no other text before or after
+2. Do NOT wrap the JSON in markdown code blocks
+3. Do NOT include any explanations or commentary
+4. Ensure all quotes and brackets are properly closed
+5. Do NOT use trailing commas
+
+Required JSON format:
+{
+  "sections": [
+    {
+      "fields": [
+        "Content for first field in section 1",
+        "Content for second field in section 2"
+      ]
+    },
+    {
+      "fields": [
+        "Content for first field in section 2"
+      ]
+    }
+  ]
+}
+
+Each section's "fields" array must contain EXACTLY the same number of items as specified in the structure above, in the same order. Missing fields will cause errors.
+
+Guidelines:
+- Be specific and detailed, not generic
+- Use bullet points where appropriate for text fields
+- Make reasonable assumptions based on common best practices
+- Tailor content to the project description provided
+- Keep each field response concise but informative (2-5 bullet points or a paragraph)
+- For diagram fields (marked in structure), generate valid Mermaid.js diagram code, not descriptions
+- Use professional, executive-level language
+
+IMPORTANT DIAGRAM FIELDS:
+The following fields should contain Mermaid.js code (not text descriptions):
+${structure.filter(s => s.diagrams && s.diagrams.length > 0).map(s =>
+    `- Section "${s.title}": field indices ${s.diagrams.join(', ')} are diagrams`
+).join('\n')}
+
+For diagram fields, generate proper Mermaid syntax:
+- Architecture diagrams: use "graph TD" or "graph LR"
+- Data flows: use "graph LR" or "sequenceDiagram"
+- CI/CD pipelines: use "graph LR" with stages
+- Roadmaps: use "gantt" charts
+- Entity relationships: use "erDiagram"
+
+Do not include any text before or after the JSON. Output ONLY the JSON object.`;
+
+            try {
+                await window.Poe.sendUserMessage(
+                    `@GPT-5.1 ${prompt}`,
+                    {
+                        handler: "architecture-handler",
+                        stream: false,
+                        openChat: false
+                    }
+                );
+            } catch (err) {
+                statusDiv.classList.add('error');
+                statusTitle.innerHTML = '❌ Error';
+
+                if (err.errorType === 'USER_REJECTED_CONFIRMATION') {
+                    statusMessage.textContent = 'Generation cancelled by user.';
+                } else {
+                    statusMessage.textContent = 'Failed to start generation: ' + err.message;
+                }
+
+                generateBtn.disabled = false;
+            }
+        }
+
+        function showCustomAlert(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'export-modal show';
+            alertDiv.innerHTML = `
+                <div class="modal-content">
+                    <h2>Notice</h2>
+                    <p>${message}</p>
+                    <div class="modal-buttons">
+                        <button class="btn btn-primary" onclick="this.closest('.export-modal').remove()">OK</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(alertDiv);
+        }
+
+        // Register diagram AI handler
+        window.Poe.registerHandler("diagram-handler", (result, context) => {
+            const msg = result.responses[0];
+            const { sectionIdx, fieldIdx, fieldName } = context;
+
+            if (msg.status === "error") {
+                showCustomAlert('Failed to generate diagram: ' + msg.statusText);
+            } else if (msg.status === "complete") {
+                // Extract mermaid code from response
+                let mermaidCode = msg.content.trim();
+
+                // Remove markdown code blocks if present
+                mermaidCode = mermaidCode.replace(/```mermaid\n?/g, '').replace(/```\n?/g, '');
+
+                const mermaidTextarea = document.getElementById(`mermaid_${sectionIdx}_${fieldIdx}`);
+                if (mermaidTextarea) {
+                    mermaidTextarea.value = mermaidCode;
+                    renderDiagram(sectionIdx, fieldIdx);
+                }
+            }
+        });
+
+        async function generateDiagramAI(sectionIdx, fieldIdx, fieldName) {
+            const projectDescription = document.getElementById('projectDescription').value;
+            const projectName = document.getElementById('projectName').value;
+
+            if (!projectDescription.trim()) {
+                showCustomAlert('Please provide a project description first.');
+                return;
+            }
+
+            const prompt = `You are an expert solution architect. Generate a Mermaid.js diagram for the following:
+
+Project: ${projectName || 'Not specified'}
+Description: ${projectDescription}
+
+Diagram Type: ${fieldName}
+
+Generate ONLY valid Mermaid.js diagram code. Do not include any explanations or markdown code blocks.
+
+Guidelines:
+- For architecture diagrams: use "graph TD" (top-down) or "graph LR" (left-right)
+- For data flows: use "graph LR" or "flowchart LR"
+- For CI/CD pipelines: use "graph LR" with clear stages
+- For roadmaps: use "gantt" chart format
+- For entity relationships: use "erDiagram"
+- Use clear, descriptive labels
+- Keep it professional and board-ready
+- Make it specific to the project description
+
+Output ONLY the Mermaid code, nothing else.`;
+
+            try {
+                await window.Poe.sendUserMessage(
+                    `@GPT-5.1 ${prompt}`,
+                    {
+                        handler: "diagram-handler",
+                        stream: false,
+                        openChat: false,
+                        handlerContext: { sectionIdx, fieldIdx, fieldName }
+                    }
+                );
+            } catch (err) {
+                if (err.errorType !== 'USER_REJECTED_CONFIRMATION') {
+                    showCustomAlert('Failed to generate diagram: ' + err.message);
+                }
+            }
+        }
+
+        // Initialize
+        renderSections();
+
+        // Add input listeners to project details
+        document.querySelectorAll('.project-details input, .project-details textarea').forEach(input => {
+            input.addEventListener('input', updateProgress);
+        });
+    </script>
+</body>
+</html>
+
