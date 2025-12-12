@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>project - Architecture Solution Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose'
+        });
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background: #f8f9fa;
+            color: #1a2332;
+            line-height: 1.6;
+            padding: 0;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%);
+            color: white;
+            padding: 3rem 2rem;
+            box-shadow: 0 4px 12px rgba(26, 35, 50, 0.12);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #d4af37;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            margin: 0.3rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .project-overview {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(26, 35, 50, 0.12);
+            margin-bottom: 2rem;
+            border-left: 4px solid #d4af37;
+        }
+
+        .project-overview h2 {
+            color: #1a2332;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .project-overview-content {
+            color: #5a6c7d;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .section {
+            background: white;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(26, 35, 50, 0.08);
+            overflow: hidden;
+            page-break-inside: avoid;
+        }
+
+        .section-header {
+            padding: 1.5rem 2rem;
+            background: white;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .section-header h3 {
+            font-size: 1.4rem;
+            color: #1a2332;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: #d4af37;
+            color: white;
+            border-radius: 50%;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .section-content {
+            padding: 2rem;
+        }
+
+        .subsection {
+            margin-bottom: 1.5rem;
+        }
+
+        .subsection h4 {
+            color: #1a2332;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .subsection-content {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+            color: #2d3e50;
+            white-space: pre-wrap;
+            line-height: 1.8;
+        }
+
+        .diagram-container {
+            margin-top: 1rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .section {
+                box-shadow: none;
+                border: 1px solid #e1e8ed;
+            }
+            .header {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .section-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>project</h1>
+            <p><strong>Architecture Solution Document</strong></p>
+            <p>test</p>
+            <p>Date: December 12, 2025</p>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <div class="project-overview">
+            <h2>Project Overview</h2>
+            <div class="project-overview-content">power aplatforma nd azure consultation doctor solution</div>
+        </div>
+        
+
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">1</span>
+                    Executive Summary
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Purpose of the solution</h4>
+                    <div class="subsection-content">Provide a scalable, secure, and compliant cloud-based “doctor solution” built on Microsoft Power Platform and Azure that streamlines patient consultation workflows, centralizes clinical data, and enables insight-driven decision-making for healthcare providers.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Business problem being addressed</h4>
+                    <div class="subsection-content">Current consultation processes are fragmented, often manual, and rely on disparate systems (paper, spreadsheets, siloed line-of-business apps), resulting in inconsistent patient experiences, poor data quality, and limited visibility into clinical and operational performance.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Key objectives and expected outcomes</h4>
+                    <div class="subsection-content">1) Digitize and automate end-to-end consultation journeys (booking, triage, consultation, documentation, follow-up).
+2) Provide a unified 360° view of patient data, accessible securely from any device.
+3) Improve clinician productivity and reduce administrative burden through low-code apps and workflow automation.
+4) Enable actionable analytics and reporting for clinical quality, utilization, and financial KPIs.
+5) Establish a secure, compliant foundation that can be scaled to additional clinics, specialties, and regions.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Strategic alignment with company goals</h4>
+                    <div class="subsection-content">The solution supports the organization’s goals to:
+- Modernize clinical operations through digital transformation
+- Improve patient satisfaction and care quality
+- Increase throughput and revenue without compromising safety
+- Leverage cloud-native capabilities (Azure + Power Platform) instead of bespoke, hard‑to‑maintain systems
+- Build a reusable healthcare platform for future solutions (telehealth, remote monitoring, AI-assisted diagnosis).</div>
+                </div>
+                <div class="subsection">
+                    <h4>High-level benefits and value proposition</h4>
+                    <div class="subsection-content">For the company “test”, this solution delivers:
+- Faster time-to-value via low-code Power Apps and Power Automate
+- Reduced integration and infrastructure overhead via Azure PaaS
+- A configurable consultation platform that can be reused across service lines
+- Better compliance posture with centralized logging, security, and data governance
+- A foundation for advanced services (AI triage, clinical decision support, predictive analytics).</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">2</span>
+                    Scope
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>In-scope functionality/features</h4>
+                    <div class="subsection-content">- Power Apps-based clinician and admin portals for managing patient registration, triage, and consultations.
+- Patient-facing digital intake (web or mobile) forms for demographics, symptoms, and consent.
+- Automated workflows for appointment scheduling, triage routing, documentation, prescriptions, and follow-ups using Power Automate.
+- Centralized patient and consultation data model using Dataverse and Azure data services.
+- Role-based dashboards in Power BI for clinicians, operations, and leadership.
+- Core integrations with identity, email/SMS notifications, and (optionally) EHR/EMR or billing systems.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Out-of-scope items</h4>
+                    <div class="subsection-content">- Non-clinical back-office systems not directly related to consultations (e.g., HR, payroll, generic ERP).
+- Full-featured EMR/EHR replacement (the platform will complement and integrate rather than replicate mature EMR functionality).
+- Custom native mobile apps outside what can be delivered via Power Apps unless explicitly defined as a later phase.
+- Advanced AI diagnosis or clinical decision-making engines beyond basic triage/assistive scenarios.
+- On-premises hosting (initial release targets Azure as the primary cloud).</div>
+                </div>
+                <div class="subsection">
+                    <h4>Assumptions and constraints</h4>
+                    <div class="subsection-content">- Assumes Azure and Microsoft 365/Power Platform tenants are already provisioned and governed by corporate IT.
+- Assumes users (clinicians, admins) have appropriate Microsoft/Entra ID accounts.
+- Initial MVP limited to a small set of specialties/clinical workflows with defined data domains.
+- Regulatory requirements (such as POPI/GDPR/HIPAA) will be addressed primarily through configuration, standardized controls, and platform capabilities—not bespoke cryptography.
+- Constraints include limited in-house development capacity; emphasis is on low-code configuration over custom code.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Stakeholders impacted</h4>
+                    <div class="subsection-content">- Clinicians (doctors, nurses, allied health professionals) using the consultation app.
+- Administrative staff handling registrations, scheduling, and billing coordination.
+- Patients interacting via self-service digital forms and communications.
+- IT and security teams responsible for identity, access management, and platform governance.
+- Operations leadership and executives consuming analytics and reports.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">3</span>
+                    Architecture Overview
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>High-level system architecture diagram</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">graph TD
+  subgraph Patient_Channel
+    P1[Patient Web/Mobile Portal]
+    P2[Digital Intake & Consent Forms]
+  end
+
+  subgraph Power_Platform
+    A1[Power Apps - Clinician Portal]
+    A2[Power Apps - Admin Portal]
+    W1[Power Automate Workflows]
+    D1[(Dataverse - Core Clinical Data)]
+  end
+
+  subgraph Azure_Services
+    API[Azure API Management]
+    F1[Azure Functions - Business Logic]
+    Q1[Azure Service Bus - Events]
+    L1[Azure Monitor & App Insights]
+    S1[(Azure SQL / Cosmos DB - Long-term Storage)]
+    DWH[(Azure Synapse / Data Lake - Analytics)]
+  end
+
+  subgraph Intelligence
+    BI[Power BI Dashboards]
+  end
+
+  subgraph Enterprise_Integration
+    EMR[External EMR/EHR]
+    BILL[Billing / ERP]
+    IDP[Microsoft Entra ID]
+  end
+
+  P1 --> P2
+  P2 --> A2
+  A2 --> D1
+  A1 --> D1
+
+  A1 --> W1
+  A2 --> W1
+  W1 --> F1
+  F1 --> D1
+  F1 --> Q1
+
+  D1 --> S1
+  S1 --> DWH
+  DWH --> BI
+  D1 --> BI
+
+  A1 --> API
+  API --> EMR
+  API --> BILL
+
+  IDP --> P1
+  IDP --> A1
+  IDP --> A2
+
+  L1 --- A1
+  L1 --- F1
+  L1 --- API</div>
+                    </div>
+                </div>
+                <div class="subsection">
+                    <h4>Components and their interactions</h4>
+                    <div class="subsection-content">The solution comprises the following logical components and their interactions:
+- Patient Experience Layer: Web/mobile interfaces allowing patients to register, submit intake forms, schedule appointments, and receive notifications.
+- Clinician & Admin Applications: Power Apps model-driven or canvas apps for consultation documentation, triage, and scheduling.
+- Workflow & Orchestration: Power Automate flows coordinate appointment lifecycle, notifications, approvals, escalations, and data synchronization.
+- Core Data Services: Dataverse stores operational consultation and patient data; Azure SQL/Cosmos DB and Synapse/Data Lake support analytics, archival, and large-scale reporting.
+- Integration & API Layer: Azure API Management and Azure Functions provide secure, governed APIs for integration with EMR/EHR, billing, and third-party services.
+- Monitoring & Reporting: Azure Monitor and Application Insights capture telemetry; Power BI delivers operational and executive dashboards.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Deployment architecture (cloud, on-prem, hybrid)</h4>
+                    <div class="subsection-content">- Primary deployment target is Microsoft Azure in a single region to host all core services, with the option to extend to multi-region for DR and latency optimization.
+- Power Platform (Power Apps, Power Automate, Power BI, Dataverse) operates within the organization’s Microsoft 365/Azure tenant and is region-aligned with healthcare data residency requirements.
+- Azure PaaS components (API Management, Functions, Service Bus, SQL/Cosmos DB, Synapse/Data Lake, Key Vault) are deployed into a dedicated subscription and landing zone that conforms to the organization’s cloud governance model.
+- Network topology leverages virtual networks, private endpoints, and Azure Front Door/Application Gateway as needed to balance performance and security.
+- No on-premises infrastructure is required for the core solution; on-prem systems (if any) integrate via VPN/ExpressRoute or secure APIs.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Technology stack (platforms, frameworks, tools)</h4>
+                    <div class="subsection-content">- Front-end: Power Apps (model-driven/canvas) for clinician/admin portals; Power Pages (optional) for patient-facing web experiences.
+- Workflow & Automation: Power Automate, Logic Apps (optional for more complex integrations).
+- Data Platform: Dataverse, Azure SQL Database or Azure Cosmos DB, Azure Data Lake Storage, Azure Synapse Analytics.
+- Integration & APIs: Azure API Management, Azure Functions, Azure Service Bus or Event Grid.
+- Identity & Security: Microsoft Entra ID, Azure Key Vault, Microsoft Defender for Cloud and Defender for Cloud Apps.
+- Observability: Azure Monitor, Application Insights, Log Analytics.
+- Analytics & Reporting: Power BI for dashboards and reports.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">4</span>
+                    Solution Components
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Applications / Modules / Microservices</h4>
+                    <div class="subsection-content">- Patient Web/Mobile Application (Power Apps/Power Pages) for registration, intake, and self-service.
+- Clinician Consultation App (Power Apps) for encounter documentation, orders, and notes.
+- Admin & Operations App (Power Apps) for scheduling, capacity management, and exception handling.
+- Configuration & Admin Console for managing templates (forms, questionnaires, workflows, notification templates).
+- Reporting & Analytics Workspace (Power BI) with curated datasets and dashboards.
+- Integration Services (Functions/APIs) for EMR/EHR, billing, and identity integrations.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Data stores (databases, data lakes, warehouses)</h4>
+                    <div class="subsection-content">- Dataverse as the primary operational data store for patients, encounters, appointments, and clinical documentation metadata.
+- Azure SQL Database or Cosmos DB for long-term, scalable storage of clinical events and audit logs.
+- Azure Data Lake Storage and/or Synapse for consolidated analytics (clinical, operational, financial KPIs).
+- Power BI semantic models built on curated views from Dataverse/SQL/Synapse.
+- Optional storage for unstructured artifacts (e.g., PDFs, images) in Azure Blob Storage, referenced from core entities.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Integration layers (APIs, middleware, messaging)</h4>
+                    <div class="subsection-content">- Azure API Management exposing versioned REST APIs to and from external healthcare systems.
+- Azure Functions implementing transformation, validation, and orchestration logic for inbound/outbound data.
+- Power Automate and/or Logic Apps connecting to SaaS services (email/SMS gateways, identity providers, collaboration tools).
+- Messaging backbone via Azure Service Bus/Event Grid for event-driven integration patterns (e.g., “ConsultationCompleted”, “AppointmentRescheduled”).</div>
+                </div>
+                <div class="subsection">
+                    <h4>Security components (identity, access management, encryption)</h4>
+                    <div class="subsection-content">- Identity and Access: Microsoft Entra ID for SSO, conditional access, and MFA; role-based access in Dataverse and Power Apps.
+- Data Protection: Encryption at rest (Azure-managed keys, with option for customer-managed keys via Key Vault) and TLS 1.2+ in transit.
+- Secrets Management: Azure Key Vault for connection strings, API keys, and certificates.
+- Security Monitoring: Microsoft Defender for Cloud, Defender for Cloud Apps, and Azure Monitor alerts.
+- Fine-grained access controls for sensitive clinical data (row-level and field-level security where required).</div>
+                </div>
+                <div class="subsection">
+                    <h4>Monitoring and logging components</h4>
+                    <div class="subsection-content">- Telemetry: Azure Monitor and Application Insights collecting performance, availability, and usage metrics from apps and services.
+- Logs: Centralized logging into Log Analytics workspace with structured logs from Functions, API Management, Power Platform, and databases.
+- Dashboards: Operational dashboards in Azure Monitor and Power BI showing key SLOs/SLAs (availability, latency, error rates, throughput).
+- Alerts: Automated alerts for critical thresholds (API failure rates, integration latency, data pipeline failures).</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">5</span>
+                    Data Architecture
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Key data entities and relationships</h4>
+                    <div class="subsection-content">- Patients: core demographic information, contact details, identifiers.
+- Encounters/Consultations: date/time, clinician, reason for visit, diagnosis codes, procedures, outcomes.
+- Appointments: booking details, status (scheduled, in-progress, completed, cancelled), channel (in-person, telehealth).
+- Clinicians & Staff: roles, specialties, availability, permissions.
+- Clinical Documentation: notes, questionnaires, attachments (stored as references to files in blob storage).
+- Integration Artifacts: mappings to external EMR/EHR visit IDs, billing references, and audit trails of data exchanges.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Data flow and lifecycle</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">graph LR
+  subgraph Source_Systems
+    P[Patient Portal]
+    C[Clinician App]
+    A[Admin App]
+  end
+
+  subgraph Operational_Store
+    DV[(Dataverse - Operational Data)]
+  end
+
+  subgraph Analytics_and_Archive
+    SQL[(Azure SQL / Cosmos DB)]
+    DL[(Azure Data Lake)]
+    SYN[Azure Synapse]
+  end
+
+  subgraph Integration
+    BUS[Azure Service Bus]
+    FN[Azure Functions]
+  end
+
+  subgraph Consumption
+    BI[Power BI Reports]
+    EXT[External EMR/Billing]
+  end
+
+  P --> DV
+  C --> DV
+  A --> DV
+
+  DV --> FN
+  FN --> SQL
+  FN --> BUS
+
+  BUS --> EXT
+
+  DV --> DL
+  DL --> SYN
+  SYN --> BI
+  DV --> BI</div>
+                    </div>
+                </div>
+                <div class="subsection">
+                    <h4>Storage strategy (structured vs. unstructured, retention)</h4>
+                    <div class="subsection-content">- Operational data (patients, appointments, encounters) is stored as structured entities in Dataverse for transactional workloads and app experiences.
+- Near-real-time replication or event-driven exports from Dataverse to Azure SQL/Cosmos DB for downstream processing and regulatory archiving.
+- Periodic batch or streaming pipelines move data to Azure Data Lake/Synapse for longitudinal analytics and advanced reporting.
+- Retention policies differentiate between operational data (short to medium term) and regulatory/clinical records (long-term retention, often 7–10+ years, depending on jurisdiction).
+- Unstructured documents are stored in Azure Blob Storage with metadata and links held in Dataverse/SQL.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Data governance, privacy, and compliance considerations</h4>
+                    <div class="subsection-content">- Data classification and cataloging driven through Purview (optional) and standardized metadata in Dataverse/SQL.
+- Access control based on least-privilege and role-based models; separate personas for clinical, admin, analytics, and support roles.
+- Compliance with POPI/GDPR/HIPAA via:
+  - Data minimization and purpose limitation
+  - Pseudonymization/anonymization for analytics where possible
+  - Data subject rights processes (access, rectification, deletion) supported by standard workflows.
+- Regular data quality checks and reconciliation with external EMR/EHR systems.
+- Logged and auditable access to sensitive records for forensic and compliance reviews.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">6</span>
+                    Security and Compliance
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Authentication and authorization methods</h4>
+                    <div class="subsection-content">- User authentication through Microsoft Entra ID with MFA and conditional access policies (device compliance, location, and risk-based controls).
+- Authorization via Dataverse and Power Apps role-based security, mapping to clinical and administrative roles (e.g., “Clinician”, “Admin”, “Read-only Analyst”).
+- Support for just-in-time access elevation for specific functions (e.g., break-glass access for emergency cases) with full audit logging.
+- Optional integration with healthcare federation standards (e.g., SAML/OIDC from hospital identity providers) via Azure AD B2B/B2C if needed.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Data protection and encryption standards</h4>
+                    <div class="subsection-content">- All data at rest encrypted using Azure platform encryption (TDE for SQL, encryption for Blob and Data Lake, Dataverse-managed encryption).
+- Use of TLS 1.2+ for all data in transit between clients, Power Platform, and Azure services.
+- Secrets (API keys, certificates) stored in Azure Key Vault and never hard-coded in applications.
+- Support for field-level encryption or tokenization of highly sensitive attributes (e.g., national IDs) where regulatory requirements demand it.
+- Regular key rotation for keys and certificates managed via Key Vault policies.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Regulatory and compliance requirements (POPI, GDPR, HIPAA, etc.)</h4>
+                    <div class="subsection-content">- Alignment to POPI/GDPR principles for personal health information, with explicit consent collection in patient intake flows.
+- Ability to configure data residency by choosing compliant Azure regions.
+- Documentation and controls aligned with HIPAA-like frameworks where applicable (administrative, physical, technical safeguards), leveraging Microsoft’s compliance certifications.
+- Data Processing Agreements (DPAs) and Business Associate Agreements (BAAs) in place with Microsoft and relevant third parties.
+- Logging and reporting capabilities to support audits by regulators or internal compliance functions.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Audit and monitoring approach</h4>
+                    <div class="subsection-content">- Centralized logging of authentication events, data access, and administrative actions to Log Analytics.
+- Configured alerts for suspicious behavior (e.g., excessive failed logins, anomalous data access patterns) integrated with Defender for Cloud and SOC tooling.
+- Periodic access reviews and entitlement recertifications supported by Entra ID and governance processes.
+- Regular penetration testing and vulnerability scanning of exposed endpoints (APIs, portals) with tracked remediation.
+- Compliance and audit reports generated from logs/Power BI for internal and external stakeholders.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">7</span>
+                    Environment Strategy
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Development, test, UAT, and production environments</h4>
+                    <div class="subsection-content">- Environments: Dedicated Dev, Test, UAT, and Production environments for Power Platform and Azure resources, aligned to the organization’s environment strategy.
+- Segregation of duties: Dev and Test environments open for configuration and experimentation; UAT close to production for final validation; Production tightly controlled.
+- Each environment has its own Dataverse instance, resource groups, and application registrations where appropriate.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Environment isolation and management</h4>
+                    <div class="subsection-content">- Network isolation via VNets, private endpoints, and restricted access to management planes.
+- Separation of subscriptions or resource groups per environment to enforce policy and cost boundaries.
+- Use of Azure Policy and Blueprints (or landing zone templates) to enforce security and compliance baselines across environments.
+- Data masking and synthetic data strategies to avoid production PHI in lower environments.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Deployment pipeline overview (CI/CD)</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">graph LR
+  Dev[Dev Environment]
+  Test[Test Environment]
+  UAT[UAT Environment]
+  Prod[Production Environment]
+
+  Repo[(Source Control - Git)]
+  CI[CI - Build & Validate]
+  CD1[CD - Deploy to Dev/Test]
+  CD2[CD - Deploy to UAT/Prod]
+
+  Repo --> CI
+  CI --> CD1
+  CD1 --> Dev
+  CD1 --> Test
+  CD2 --> UAT
+  CD2 --> Prod
+
+  subgraph Power_Platform_Deploy
+    SOL[Managed/Unmanaged Solutions]
+  end
+
+  CI --> SOL
+  SOL --> Dev
+  SOL --> Test
+  SOL --> UAT
+  SOL --> Prod</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">8</span>
+                    Integration Strategy
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Internal systems integration</h4>
+                    <div class="subsection-content">- Integration with existing internal identity and access management for user provisioning and SSO.
+- Optional integration with on-premise or cloud EMR/EHR systems for patient demographics and clinical summaries.
+- Connectivity to internal data warehouses and reporting platforms if the organization prefers centralized analytics patterns.
+- Integration with internal notification services (email gateways, SMS providers, collaboration tools such as Teams).</div>
+                </div>
+                <div class="subsection">
+                    <h4>External systems/API dependencies</h4>
+                    <div class="subsection-content">- External EMR/EHR, billing/ERP, and pharmacy systems via secure APIs or HL7/FHIR endpoints.
+- External payment gateways if patient co-payments or online payments are required.
+- Third-party communication services (SMS/voice) where internal capabilities are insufficient.
+- Optional integration with telehealth/video platforms for remote consultation capabilities.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Integration patterns (synchronous, asynchronous, event-driven)</h4>
+                    <div class="subsection-content">- Synchronous patterns using REST/JSON APIs via API Management for real-time operations (appointment booking, clinical summary retrieval, billing events).
+- Asynchronous patterns using Service Bus/Event Grid for loosely coupled integration (consultation completed, invoice generated, notification events).
+- Batch and scheduled integrations (e.g., nightly sync of reference data, bulk reporting feeds) using Functions/Logic Apps.
+- Preference for standards-based healthcare integration (FHIR/HL7) where available from partner systems.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">9</span>
+                    Solution Governance
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Roles and responsibilities (admins, makers, users, external partners)</h4>
+                    <div class="subsection-content">- Platform Owner (IT/Cloud Team): accountable for overall Azure and Power Platform governance, policies, and cost management.
+- Solution Owner (Business/Clinical Lead): accountable for business outcomes and prioritization of features.
+- Application Admins: manage user access, configuration changes, and environment-level operations.
+- Makers/Developers: configure Power Apps/Power Automate, develop Azure Functions, and build integrations within approved guardrails.
+- End Users: clinicians, admins, and analysts consuming apps and reports; external partners granted tightly scoped access when required.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Change management approach</h4>
+                    <div class="subsection-content">- Formal change advisory practices for production changes, including impact assessment, testing evidence, and rollback plans.
+- Use of ALM processes, branching strategies, and pull requests for all configuration and code changes.
+- Clear segregation between emergency fixes and planned releases, with traceability from change request to deployment.
+- Regular release cycles (e.g., 2–4 weeks) with release notes and stakeholder communication.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Monitoring, reporting, and analytics strategy</h4>
+                    <div class="subsection-content">- Centralized monitoring covering availability, performance, and security across apps and services.
+- Role-specific dashboards (e.g., clinical throughput, wait times, no-show rates, revenue) in Power BI.
+- Regular operational reviews (weekly/monthly) to track KPIs, incidents, and continuous improvement actions.
+- Use of analytics to drive process enhancements and capacity planning (e.g., staffing by clinic, peak times).</div>
+                </div>
+                <div class="subsection">
+                    <h4>Operational model (support, escalation paths, SLAs)</h4>
+                    <div class="subsection-content">- Defined operating model with RACI for incident management, maintenance, and service requests.
+- 24x7 or business-hours support model depending on clinic criticality, with escalation paths to vendor and internal teams.
+- Documented SLAs for availability, response times, and issue resolution, backed by monitoring and reporting.
+- Problem management processes to identify root causes and implement long-term fixes for recurring incidents.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">10</span>
+                    Licensing and Cost Overview
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Required licenses per component (applications, platforms, add-ons)</h4>
+                    <div class="subsection-content">- Power Apps per-app or per-user licenses for clinicians, admins, and operations staff.
+- Power Automate licenses or capacity for background workflows and integrations.
+- Power BI Pro or Premium capacities for analytics consumers, depending on scale.
+- Azure subscription costs for API Management, Functions, Service Bus, SQL/Cosmos DB, Storage, Synapse/Data Lake, Monitor, and Key Vault.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Estimated subscription or one-time costs</h4>
+                    <div class="subsection-content">- Recurring Azure consumption costs for compute, storage, and network egress based on transaction volumes and data retention.
+- Power Platform license costs per named user or per app, aligned to the number and type of users (clinicians, admin, analytics-only).
+- One-time implementation costs covering design, build, testing, change management, and training.
+- Optional third-party services (SMS, telehealth video, payment gateways) billed on a consumption or subscription basis.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Cost optimization strategies</h4>
+                    <div class="subsection-content">- Use of reserved instances or savings plans for predictable Azure workloads.
+- Right-sized service tiers for API Management, SQL, and Functions to avoid over-provisioning.
+- Archival policies to move cold data to lower-cost storage tiers (Cool/Archive) while maintaining compliance.
+- Licensing optimization by segmenting users into appropriate tiers (e.g., light users on cheaper plans, shared kiosk scenarios where possible).
+- Ongoing performance tuning to minimize unnecessary compute and integration calls.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">11</span>
+                    Risks and Mitigation
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Technical risks (dependencies, scalability, performance)</h4>
+                    <div class="subsection-content">- Technical dependencies on upstream EMR/EHR and billing systems for complete patient and financial data.
+- Scalability challenges if consultation volumes grow faster than anticipated, especially around integration endpoints and data storage.
+- Performance risks related to complex workflows and large datasets in Power Apps/Dataverse.
+- Integration risks where third-party APIs are unstable, poorly documented, or rate-limited.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Operational risks (maintenance, adoption)</h4>
+                    <div class="subsection-content">- Operational complexity as multiple clinics/specialties onboard with different workflows and requirements.
+- Adoption risk if clinicians perceive the system as adding administrative burden or slowing consultations.
+- Training and change fatigue, especially if rolling out alongside other digital initiatives.
+- Support burden on internal IT if clear ownership and processes are not established.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Mitigation strategies and contingency plans</h4>
+                    <div class="subsection-content">- Design-for-scale principles including horizontal scaling of Azure services, asynchronous processing, and caching where appropriate.
+- Performance testing and tuning before major rollouts; capacity planning based on projected volumes.
+- Robust integration contracts, monitoring, and fallback mechanisms (e.g., message queues, retries, and DLQs).
+- Comprehensive training, super-user programs, and phased adoption with feedback loops.
+- Clear governance, support model, and documentation to reduce operational risk.
+- Regular risk reviews and updates to the risk register as the solution evolves.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">12</span>
+                    Roadmap / Next Steps
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Implementation phases and milestones</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">gantt
+  dateFormat  YYYY-MM-DD
+  title       project Consultation Platform Roadmap
+
+  section Foundation
+  Discovery & Requirements        :done,   d1, 2025-01-01, 2025-01-31
+  Architecture & Design           :active, d2, 2025-02-01, 2025-02-28
+
+  section Build & MVP
+  Environment Setup & Governance  :d3, 2025-02-15, 2025-03-15
+  MVP Build (Core Workflows)      :d4, 2025-03-01, 2025-04-15
+  Integrations (EMR/Billing)      :d5, 2025-03-15, 2025-04-30
+
+  section Test & Launch
+  System & Integration Testing    :d6, 2025-04-15, 2025-05-10
+  UAT & Clinical Pilot            :d7, 2025-05-11, 2025-05-31
+  Production Go-Live (Wave 1)     :milestone, m1, 2025-06-05, 1d
+
+  section Scale & Optimize
+  Additional Clinics Rollout      :d8, 2025-06-10, 2025-08-31
+  Analytics & Optimization        :d9, 2025-06-15, 2025-09-30</div>
+                    </div>
+                </div>
+                <div class="subsection">
+                    <h4>Key dependencies and prerequisites</h4>
+                    <div class="subsection-content">- Phase 1 – Discovery & Design: confirm clinical workflows, regulatory requirements, and integration boundaries; produce detailed solution design and implementation plan.
+- Phase 2 – Build & MVP: configure Power Platform apps, workflows, and data model; implement core Azure services and priority integrations; validate with a small pilot group.
+- Phase 3 – Test & Launch: execute end-to-end testing, performance testing, and UAT; refine training materials; perform a controlled production go-live for initial clinics.
+- Phase 4 – Scale & Optimize: onboard additional clinics and specialties, enhance analytics, optimize performance, and introduce advanced features (e.g., AI-assisted triage).</div>
+                </div>
+                <div class="subsection">
+                    <h4>Timelines and deliverables</h4>
+                    <div class="subsection-content">- Key dependencies include availability of EMR/EHR and billing APIs, access to identity and security teams, and timely decisions from clinical leadership.
+- Prerequisites: baseline Azure and Power Platform governance in place; landing zones provisioned; data protection and privacy requirements clarified; project team staffed (architects, developers, SMEs).
+- External vendor timelines for API enablement, connectivity provisioning (e.g., VPN/ExpressRoute), and security reviews must be factored into the schedule.</div>
+                </div>
+            </div>
+        </div>
+        <div class="section">
+            <div class="section-header">
+                <h3>
+                    <span class="section-number">13</span>
+                    Appendices / Supporting Materials
+                </h3>
+            </div>
+            <div class="section-content">
+                <div class="subsection">
+                    <h4>Detailed architecture diagrams</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">graph TD
+  subgraph Diagrams
+    A[High-level System Architecture]
+    B[Detailed Component & Integration Views]
+    C[Security & Network Topology]
+    D[Deployment & Environment Diagrams]
+  end
+
+  A --> B
+  A --> C
+  A --> D
+
+  subgraph Repositories
+    R1[Architecture Repository]
+    R2[Wiki / Documentation Portal]
+  end
+
+  B --> R1
+  C --> R1
+  D --> R1
+  R1 --> R2</div>
+                    </div>
+                </div>
+                <div class="subsection">
+                    <h4>Data flow diagrams</h4>
+                    <div class="diagram-container">
+                        <div class="mermaid">graph LR
+  P[Patient & Clinician Apps]
+  DV[(Dataverse)]
+  SQL[(Azure SQL/Cosmos)]
+  BUS[Azure Service Bus]
+  EMR[External EMR/EHR]
+  BILL[Billing]
+  BI[Power BI]
+
+  P --> DV
+  DV --> SQL
+  DV --> BUS
+  BUS --> EMR
+  BUS --> BILL
+  SQL --> BI</div>
+                    </div>
+                </div>
+                <div class="subsection">
+                    <h4>API or integration details</h4>
+                    <div class="subsection-content">- API catalog describing endpoint patterns, authentication mechanisms (OAuth2 via Entra ID), throttling limits, and error handling.
+- Request/response schemas for key integration scenarios (patient demographics, appointment events, consultation summaries, billing events).
+- Event schemas for messages published on Service Bus/Event Grid, including versioning and backward compatibility guidelines.
+- Mapping specifications between internal data model (Dataverse) and external EMR/EHR and billing systems.</div>
+                </div>
+                <div class="subsection">
+                    <h4>Glossary of terms</h4>
+                    <div class="subsection-content">- Glossary of core terms including Patient, Encounter, Appointment, Clinician, Episode of Care, Consultation, Triage, EMR/EHR, PHI/PII, Dataverse, and others.
+- Clear definitions of frequently used acronyms and technical components (e.g., API, PaaS, CI/CD, RBAC, MFA, FHIR, HL7).
+- Business-friendly descriptions of key architectural concepts (e.g., “event-driven integration”, “data lake”, “low-code platform”).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
