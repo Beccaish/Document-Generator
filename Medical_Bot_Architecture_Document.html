@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Bot - Architecture Solution Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Work Sans', sans-serif;
+            line-height: 1.8;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #1a2332;
+        }
+        h1, h2, h3 {
+            font-family: 'Crimson Pro', serif;
+            color: #1a2332;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #d4af37;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #d4af37;
+        }
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 1.5rem;
+            color: #2d3e50;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            color: #d4af37;
+        }
+        .header p {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+        .section {
+            margin-bottom: 2rem;
+            page-break-inside: avoid;
+        }
+        .subsection {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .subsection h4 {
+            color: #5a6c7d;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+        .content {
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #d4af37;
+        }
+        @media print {
+            body { padding: 0; }
+            .header { background: #1a2332; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Medical Bot</h1>
+        <p><strong>Architecture Solution Document</strong></p>
+        <p>Cogent</p>
+        <p>Date: December 12, 2025</p>
+    </div>
+    <div class="section"><h2>Project Overview</h2><div class="content">Users & personas  
+
+Users & Personas 
+
+User 
+
+Role 
+
+Responsibilities 
+
+Doctor 
+
+Internal user 
+
+Records voice note, reviews AI summaries, approves / sends forms, prints PDFs 
+
+Admin / Staff 
+
+Internal user 
+
+Manage patients, manage templates, monitor AI workflows, handle exceptions, view reports 
+
+Patient 
+
+External user 
+
+Completes intake / consultation forms, provides signature, views summary 
+
+Approver (Optional) 
+
+Internal reviewer 
+
+Approves AI-generated summaries or documents before patient sign-off 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Dataverse Tables (Data Layer) 
+
+Dataverse Tables (Data Layer) 
+
+Core Tables 
+
+Table 
+
+Description 
+
+Key Fields 
+
+Patients 
+
+Patient demographics and contact info 
+
+Patient ID, First Name, Last Name, Email, Contact Details, Status 
+
+Doctors 
+
+Doctor info for assignment & routing 
+
+Doctor ID, Name, Specialty 
+
+Consultations 
+
+Stores consultations & AI results 
+
+Consultation ID, Patient (lookup), Doctor, Date, Voice Recording, Transcript, Summary, Extracted Fields (Symptoms, Diagnosis, Treatment, Risk Factors, Follow-up Date, Notes), Status (Draft → Waiting → Ready to Sign → Completed) 
+
+AI Processing Queue 
+
+Track AI jobs & errors 
+
+Consultation ID, Status, Timestamp, Error Details 
+
+Patient Forms 
+
+Captures patient-submitted data 
+
+Consultation (lookup), Form ID, Questions (JSON), Answers, Signed (Yes/No), Signature File 
+
+Documents 
+
+Generated PDFs 
+
+Consultation (lookup), PDF File, Version, Created Date 
+
+Audit / Logs 
+
+Mandatory for compliance 
+
+Action Type, User, Timestamp, Old Value, New Value 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Optional / Supporting Tables 
+
+Form Templates (intake / consent / follow-up) 
+
+Document Templates (Word / PDF) 
+
+User Roles & Permissions 
+
+Settings (API Keys, AI prompts, short-lived link expiry) 
+
+ 
+
+ 
+
+Power Apps (experience layer) 
+
+Power Apps (Experience Layer) 
+
+A. Model-Driven App — Doctor/Admin Portal 
+
+Purpose: Main working interface for internal users 
+
+Pages / Forms: 
+
+Dashboard 
+
+Pending consultations 
+
+Needs patient forms 
+
+Awaiting signature 
+
+AI processing queue & errors 
+
+Consultation Form 
+
+Upload voice recording 
+
+Transcript (read-only) 
+
+AI Summary (read-only) 
+
+Extracted fields 
+
+Buttons: Generate Summary, Send Forms to Patient 
+
+Error notifications if AI failed 
+
+Patient Profile 
+
+Demographics 
+
+Consultation history 
+
+Document / Print Preview 
+
+Preview PDFs 
+
+Version history 
+
+Download / print 
+
+AI Error Queue 
+
+View failed AI jobs 
+
+Retry processing 
+
+B. Canvas App (Optional) 
+
+Purpose: Mobile-friendly voice recording & consultation capture 
+Screens: Home → Start Consultation → Upload Voice → View AI Summary 
+
+ 
+
+Power pages 
+
+Power Pages 
+
+Public Pages 
+
+Landing Page 
+
+URL: /form?consultationID=XYZ 
+
+Short-lived token-based access 
+
+Form Completion Page 
+
+Intake questionnaire 
+
+Conditional questions (branching logic) 
+
+Consent checkboxes 
+
+File upload (with size/type validation) 
+
+Summary / Signature Page 
+
+Read-only AI summary 
+
+Draw or type signature 
+
+Submit to Dataverse 
+
+Success Page 
+
+Confirmation message 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Power AUTOMATE flows (business logic/orchestration layer) 
+
+Power Automate Flows (Business Logic / Orchestration Layer) 
+
+Flow 
+
+Trigger 
+
+Actions 
+
+1. Upload Voice → AI Transcription 
+
+New consultation or voice file added 
+
+Azure Speech-to-Text → Save Transcript → Update AI Processing Queue 
+
+2. Generate AI Summary & Extracted Data 
+
+Doctor clicks “Generate Summary” 
+
+Azure OpenAI / AI Builder Text Generation → Save Summary + Extracted Fields → Error Handling / Retry 
+
+3. Send Patient Forms 
+
+Summary ready 
+
+Generate short-lived Power Pages link → Email patient → Update Consultation status 
+
+4. Patient Form Submitted → Notify Doctor 
+
+Dataverse Patient Forms record updated 
+
+Set status = Ready to Sign → Notify doctor → Update audit logs 
+
+5. Generate PDF Summary 
+
+Doctor clicks Print 
+
+Power Automate + Word Template → Save PDF → Versioning → Notify doctor 
+
+6. Signature Completed 
+
+Patient signs 
+
+Mark form signed → Attach signature → Change consultation status to Completed → Notify doctor 
+
+7. Optional Monitoring / Escalation 
+
+Scheduled 
+
+Identify uncompleted forms, AI failures, delayed signatures → Notify admin / doctor 
+
+Notes: 
+
+Include retry policies and error handling in every AI and document generation flow. 
+
+Maintain versioning for summaries & documents. 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+Azure components (integration layer) 
+
+Azure Components (Integration Layer) 
+
+Component 
+
+Purpose 
+
+Azure Speech-to-Text 
+
+Convert voice → text transcript 
+
+Azure OpenAI GPT-4o 
+
+Summarize, categorize, extract medical fields 
+
+Azure Blob Storage 
+
+Optional: store large voice files 
+
+Azure Key Vault 
+
+Secure storage of API keys 
+
+Azure Monitor / Application Insights 
+
+Monitor AI processing, errors, SLA compliance 
+
+ 
+
+DOCUMENT GENERATION  
+
+Document Generation / Signature 
+
+Word Templates + Power Automate → Generate PDFs 
+
+DocuSign / Adobe Sign / Power Automate Approvals → Capture electronic signature (Extra cost or print option) 
+
+Store versioned PDFs in Dataverse / SharePoint 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ </div></div>
+<div class="section"><h2>1. Executive Summary</h2>
+                            <div class="subsection">
+                                <h4>Purpose of the solution</h4>
+                                <div class="content">The Medical Bot solution for Cogent is a secure, AI-assisted consultation and documentation platform designed to streamline the end-to-end patient consultation lifecycle.
+
+- Enables doctors to capture voice notes during or after consultations and automatically convert them into structured, clinically relevant summaries.
+- Provides patients with secure, short-lived links to complete intake, consent, and follow-up forms via Power Pages, including electronic signatures.
+- Orchestrates AI services (transcription, summarization, data extraction) and document generation into compliant, auditable workflows.
+- Centralizes all consultation data, forms, signatures, and documents in Dataverse to support quality of care, compliance, and analytics.
+- Delivers a standardized, repeatable approach for medical documentation that reduces administrative overhead while maintaining clinical accuracy and governance.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Business problem being addressed</h4>
+                                <div class="content">The current consultation and documentation process is fragmented, manual, and error-prone.
+
+- Doctors spend significant time on manual note-taking, dictation typing, and form completion instead of patient care.
+- Summaries and clinical documentation lack standardization, leading to inconsistent quality and challenges in downstream reporting and audits.
+- Patient intake and consent forms are often paper-based or handled via email, resulting in delays, lost documents, and weak audit trails.
+- There is limited visibility into AI processing status, exceptions, and bottlenecks, increasing operational risk.
+- Existing tools do not integrate transcription, AI summarization, form handling, signatures, and PDF generation into a single governed platform.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Key objectives and expected outcomes</h4>
+                                <div class="content">The Medical Bot solution aims to achieve the following key objectives and business outcomes:
+
+- **Productivity & Experience**: Reduce time doctors and staff spend on documentation by 30–50%, enabling them to focus on higher-value clinical activities.
+- **Quality & Consistency**: Standardize consultation summaries, forms, and documents, improving clinical quality, readability, and downstream analytics.
+- **Compliance & Auditability**: Provide an end-to-end digital audit trail for consultations, forms, signatures, and document versions to support regulatory and medico-legal requirements.
+- **Patient Engagement**: Offer a modern, user-friendly digital experience for patients to complete forms and review summaries securely on any device.
+- **Scalability & Reusability**: Establish a reusable architecture and set of templates that can be extended to additional specialties, clinics, or regions with minimal rework.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Strategic alignment with company goals</h4>
+                                <div class="content">The solution is strategically aligned with Cogent’s broader goals around digital transformation and AI adoption in healthcare:
+
+- **Digital-by-Default**: Moves key patient-facing and clinician-facing workflows from paper/manual processes to a fully digital, governed platform based on Microsoft Power Platform and Azure.
+- **AI as a Co-pilot**: Embeds Azure OpenAI and Speech-to-Text as reliable co-pilots for clinicians—augmenting, not replacing, medical judgment—aligning with responsible AI principles.
+- **Data-Driven Organization**: Structures clinical and operational data in Dataverse to support future analytics, quality reporting, and potential integration with EHR/EMR systems.
+- **Security & Compliance First**: Leverages Microsoft’s security stack, Dataverse, and Azure services to meet strict healthcare security, privacy, and compliance requirements.
+- **Scalable Platform**: Positions Cogent to rapidly clone and adapt the Medical Bot pattern for other use cases (e.g., dental, mental health, telemedicine) with shared governance and components.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>High-level benefits and value proposition</h4>
+                                <div class="content">The Medical Bot solution provides a compelling value proposition for Cogent and its stakeholders:
+
+- **For Doctors**: Less time on administration, more time with patients; clear, AI-assisted summaries; faster turnaround for documentation and letters; improved satisfaction and reduced burnout.
+- **For Admin / Staff**: Centralized dashboards to manage patients, templates, AI workflows, and exceptions; fewer manual emails and paper forms; stronger audit trails.
+- **For Patients**: Simple, secure access to forms and summaries via browser; clearer understanding of diagnoses and treatment plans; improved confidence in the clinic.
+- **For the Organization**: Reduced operational costs, improved compliance posture, better data for reporting and quality initiatives, and a differentiated, AI-enabled service offering.
+- **For IT & Governance**: Standards-based architecture using Power Apps, Power Pages, Dataverse, Power Automate, and Azure services that can be centrally governed, monitored, and extended.</div>
+                            </div>
+                        </div><div class="section"><h2>2. Scope</h2>
+                            <div class="subsection">
+                                <h4>In-scope functionality/features</h4>
+                                <div class="content">The initial release of Medical Bot will focus on delivering an end-to-end, AI-assisted consultation and documentation capability for a defined set of clinics and specialties.
+
+In scope:
+- **User Experiences**
+  - Model-driven app for doctors and admin/staff including dashboards, consultation forms, patient profiles, and document previews.
+  - Optional canvas app for mobile consultation capture and voice upload.
+  - Power Pages site for patients to complete intake/consent/follow-up forms, review AI-generated summaries, and provide electronic signatures.
+- **Core Data & Workflow**
+  - Dataverse tables for Patients, Doctors, Consultations, AI Processing Queue, Patient Forms, Documents, Audit/Logs, and supporting templates/settings.
+  - Automated flows for transcription, AI summary generation, patient form dispatch, notifications, PDF generation, and signature processing.
+- **AI & Document Services**
+  - Azure Speech-to-Text for transcription.
+  - Azure OpenAI GPT-4o (or approved AI Builder model) for summarization and field extraction.
+  - Word-template-based PDF generation via Power Automate.
+- **Security & Compliance**
+  - Role-based access control, environment-level controls, audit logging, and basic monitoring of AI pipelines.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Out-of-scope items</h4>
+                                <div class="content">The following items are explicitly out of scope for the initial phase and may be considered in later releases:
+
+- **Deep EMR/EHR Integration**: Real-time integration with external clinical systems (e.g., HL7/FHIR to hospital EMRs) beyond basic or placeholder interfaces.
+- **Advanced Analytics & BI**: Enterprise-grade analytics platform, dashboards in Power BI using historical data across multiple business units (only foundational reporting is in scope).
+- **Clinical Decision Support**: AI-driven diagnostic or treatment recommendations that go beyond summarization and data extraction.
+- **Offline Functionality**: Full offline mode for mobile apps; solution assumes online or occasionally connected scenarios.
+- **Multi-region, Multi-tenant Architecture**: Complex multi-region data residency setups beyond the agreed primary region.
+- **Custom eSignature Platforms**: Deep, custom integration with external e-sign platforms other than the prioritized choice (DocuSign/Adobe Sign/Power Automate Approvals) as defined in this architecture.
+- **Patient Identity Federation / Portals for Long-term Accounts**: Reusable patient accounts with SSO are deferred; initial approach focuses on short-lived tokenized access links.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Assumptions and constraints</h4>
+                                <div class="content">The solution is designed within the following assumptions and constraints:
+
+Assumptions:
+- Cogent has or will obtain the necessary Microsoft 365, Power Apps, Power Pages, and Azure subscriptions to host Dataverse and AI services.
+- Medical Bot will not be used as the legal system of record for clinical notes where strict EMR compliance is required, unless integrated with such a system.
+- Doctors validate and remain accountable for all AI-generated content (AI is an assistive tool, not a final clinical authority).
+- Network connectivity is reliable for clinicians and patients during use.
+
+Constraints:
+- Healthcare data privacy regulations (e.g., POPIA/GDPR/HIPAA-equivalent) require data residency and encryption controls; only approved Azure regions and services may be used.
+- AI models must be hosted in compliant Azure environments and adhere to Cogent’s Responsible AI guidelines.
+- Response times for transcription and summarization should generally be within agreed SLAs (e.g., ≤60–120 seconds for typical consultation recordings).
+- Solution must operate within the licensing limits and API quotas of Power Platform and Azure AI services.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Stakeholders impacted</h4>
+                                <div class="content">The solution impacts a range of internal and external stakeholders:
+
+- **Doctors (Internal)**
+  - Primary users of the model-driven and optional canvas apps.
+  - Rely on accurate, timely AI summaries and streamlined printing/documentation workflows.
+- **Admin / Staff (Internal)**
+  - Manage patient records, templates, AI workflows, and exception handling.
+  - Monitor queues, re-run failed AI jobs, manage forms, and handle operational escalations.
+- **Patients (External)**
+  - Access Power Pages via short-lived tokens to complete forms, review summaries, and submit signatures.
+  - Provide key data that flows into consultation records and documents.
+- **Approvers / Internal Reviewers (Optional)**
+  - Review AI-generated summaries and documents before patient sign-off where additional quality control is required.
+- **IT & Security Teams**
+  - Responsible for platform administration, access control, data protection, and monitoring.
+- **Compliance & Legal**
+  - Rely on logs, audit trails, and document versioning to support investigations, audits, and policy adherence.
+- **Business & Clinical Leadership**
+  - Use aggregated data and reports to measure adoption, quality, and operational benefits across the organization.</div>
+                            </div>
+                        </div><div class="section"><h2>3. Architecture Overview</h2>
+                            <div class="subsection">
+                                <h4>High-level system architecture diagram</h4>
+                                <div class="content">The high-level system architecture can be conceptualized as a layered diagram illustrating user channels, experience layer, business logic/orchestration, data layer, and Azure AI/integration services.
+
+The diagram should show:
+- **User Layer**: Doctors and admin via Model-Driven/Canvas Apps; patients via Power Pages; optional approvers via the same internal apps.
+- **Experience Layer**: Power Apps (model-driven, optional canvas) and Power Pages as the main UX components.
+- **Business Logic Layer**: Power Automate flows coordinating transcription, AI summarization, document generation, email notifications, and status updates.
+- **Data Layer**: Dataverse as the central data store (Patients, Doctors, Consultations, Patient Forms, Documents, AI Processing Queue, Audit/Logs, Templates, Settings).
+- **Integration/AI Layer**: Azure Speech-to-Text, Azure OpenAI GPT-4o, Azure Blob Storage (optional for large audio), Azure Key Vault, and Azure Monitor/App Insights.
+- **Security & Governance**: Azure AD / Entra ID for identity, role-based access, and conditional access policies.
+Arrows should depict end-to-end flows from voice recording → transcription → AI processing → patient forms → signature → PDF generation → archival.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Components and their interactions</h4>
+                                <div class="content">The solution is composed of several interoperating components with clear responsibilities:
+
+- **Model-Driven App (Doctor/Admin Portal)**
+  - Provides dashboards for pending consultations, AI queue, and error management.
+  - Exposes forms to upload voice recordings, review transcripts and AI summaries, and trigger flows.
+- **Canvas App (Optional)**
+  - Simplified mobile interface for starting consultations, recording/uploading voice, and viewing high-level summaries.
+- **Power Pages Site (Patient Portal)**
+  - Hosts public-facing forms for intake, consent, follow-up, and summary/signature review.
+  - Access controlled via short-lived tokens passed in the URL, backed by Dataverse Patient Forms and Consultations records.
+- **Power Automate Flows**
+  - Orchestrate AI processing (transcription, summarization, extraction), manage consultation statuses, generate PDFs, and notify stakeholders.
+- **Dataverse**
+  - Stores all structured data, including patient demographics, clinicians, consultations, forms, documents, and logs.
+- **Azure Services**
+  - Speech-to-Text and Azure OpenAI provide AI workloads; Blob Storage may be used for large or long-term audio file storage; Key Vault secures secrets.
+These components are loosely coupled via Dataverse and REST/API connectors, ensuring modularity and maintainability.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Deployment architecture (cloud, on-prem, hybrid)</h4>
+                                <div class="content">The deployment architecture will use a cloud-based, Microsoft-centric model:
+
+- **Cloud Model**: Fully hosted in Microsoft Azure and Power Platform; no on-premises infrastructure is required.
+- **Environments**: Separate Power Platform environments for Dev, Test/UAT, and Production, each associated with appropriate Azure subscriptions.
+- **Regional Hosting**: Dataverse, AI services, and storage hosted in an approved Azure region that satisfies Cogent’s data residency and regulatory requirements.
+- **Network & Access**:
+  - Internal users authenticate via Azure AD/Entra ID over HTTPS.
+  - Patients access Power Pages via public HTTPS endpoints with tokenized URLs for consultation-specific access.
+- **Integration Connectivity**:
+  - Power Automate and Power Apps connect to Azure services over secure, managed connectors.
+  - Optional virtual networks and private endpoints may be used for enhanced security if required by policy.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Technology stack (platforms, frameworks, tools)</h4>
+                                <div class="content">The solution leverages a modern Microsoft technology stack centered on the Power Platform and Azure:
+
+- **Experience Layer**
+  - Power Apps Model-Driven App (Doctor/Admin Portal).
+  - Power Apps Canvas App (optional mobile capture app).
+  - Power Pages for patient-facing intake, consent, and signature flows.
+- **Business Logic & Automation**
+  - Power Automate flows for orchestration, notifications, error handling, and document generation.
+- **Data & Storage**
+  - Microsoft Dataverse as the primary operational database.
+  - Azure Blob Storage (optional) for large voice recordings.
+- **AI & Cognitive Services**
+  - Azure Speech-to-Text for transcription.
+  - Azure OpenAI GPT-4o (or equivalent approved model) for summarization, classification, and field extraction.
+- **Security & Governance**
+  - Azure AD/Entra ID for identity and access management.
+  - Azure Key Vault for secrets (AI keys, API tokens).
+  - Azure Monitor / Application Insights for operational telemetry.
+- **Document Generation & Signature**
+  - Power Automate with Word Templates and PDF conversion.
+  - DocuSign / Adobe Sign / Power Automate Approvals as the e-signature mechanism, based on licensing and preference.</div>
+                            </div>
+                        </div><div class="section"><h2>4. Solution Components</h2>
+                            <div class="subsection">
+                                <h4>Applications / Modules / Microservices</h4>
+                                <div class="content">Key data entities and their relationships in Dataverse include:
+
+- **Patients**
+  - One-to-many with Consultations and Patient Forms.
+  - Stores demographic and contact details.
+- **Doctors**
+  - One-to-many with Consultations.
+  - Represents internal clinicians responsible for consultations.
+- **Consultations**
+  - Central entity linking Patients, Doctors, audio/transcripts, AI summaries, extracted clinical fields, and status.
+  - One-to-many with Patient Forms and Documents.
+- **AI Processing Queue**
+  - One-to-one or one-to-many with Consultations depending on design; tracks AI jobs, status, and errors.
+- **Patient Forms**
+  - Linked to a Consultation; stores form templates used, questions/answers, and signature flags/files.
+- **Documents**
+  - Linked to a Consultation; stores metadata and references to generated PDFs and versions.
+- **Audit / Logs**
+  - Linked to key entities via lookups; records all significant changes, including user, timestamp, and old/new values.
+- **Form Templates / Document Templates / Settings**
+  - Support configuration-driven templates and system behavior.
+Relationships should be modeled using Dataverse lookups to maintain referential integrity and enable roll-up views in the model-driven app.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Data stores (databases, data lakes, warehouses)</h4>
+                                <div class="content">The data flow and lifecycle follows a clear, auditable path:
+
+1. **Consultation Initiation**
+   - Doctor or staff creates a Consultation record and associates a Patient and Doctor.
+   - A voice recording is uploaded (or captured via the canvas app) and linked to the Consultation.
+2. **AI Transcription & Summarization**
+   - Power Automate flow sends the audio to Azure Speech-to-Text and saves the transcript in the Consultation.
+   - A second flow triggers Azure OpenAI to generate an AI Summary and extract key clinical fields (symptoms, diagnosis, treatment, risk factors, follow-up date, notes).
+   - AI status and errors are recorded in the AI Processing Queue.
+3. **Patient Forms & Signature**
+   - When ready, a short-lived Power Pages link is generated and emailed to the patient.
+   - Patient completes forms (intake/consent/follow-up) and provides an electronic signature; responses are stored in Patient Forms and linked to the Consultation.
+4. **Document Generation & Completion**
+   - On doctor request, Power Automate uses a Word template to generate a PDF that includes summary, key fields, and patient data; the PDF is stored in Documents.
+   - Consultation status transitions through Draft → Waiting → Ready to Sign → Completed, with each transition logged in the Audit / Logs table.
+5. **Retention & Archival**
+   - Older consultations and associated artifacts may be archived or moved to long-term storage per retention policies.
+Throughout, flows update audit logs for changes in critical fields, documents, and signatures.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Integration layers (APIs, middleware, messaging)</h4>
+                                <div class="content">The storage strategy differentiates between structured and unstructured content, with clear retention policies:
+
+- **Structured Data (Dataverse)**
+  - Patient demographics, consultations, AI summaries and extracted fields, form responses, audit logs, and metadata for documents.
+  - Retained according to Cogent’s healthcare record policies (e.g., 5–10+ years depending on jurisdiction).
+- **Unstructured Data**
+  - **Voice Recordings**: Stored as file columns in Dataverse or, preferably, in Azure Blob Storage with references in the Consultation record for scalability and cost-effectiveness.
+  - **PDF Documents**: Stored either in Dataverse file columns or in SharePoint/Blob Storage with metadata in the Documents table; versioning is maintained.
+  - **Signature Files**: Stored as images/files in Dataverse or blob storage, with a reference in Patient Forms.
+- **Retention & Purging**
+  - Audio files may have shorter retention than official documents (e.g., transcripts and PDFs), depending on legal guidance.
+  - Configurable retention settings in the Settings table will drive automated archival and deletion flows.
+- **Backup & Recovery**
+  - Rely on Power Platform backup capabilities and Azure storage redundancy (LRS/ZRS/GRS) as per Cogent policy.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Security components (identity, access management, encryption)</h4>
+                                <div class="content">The data architecture is designed to meet stringent healthcare privacy, security, and compliance requirements:
+
+- **Data Governance**
+  - Clearly defined data ownership (clinical vs. operational data) and stewardship within Cogent.
+  - Controlled access to sensitive data via role-based security roles, row-level security, and field-level security where needed (e.g., particularly sensitive notes).
+- **Privacy & Minimization**
+  - Only data necessary for consultation, documentation, and follow-up are collected; optional or free-text fields are reviewed through privacy impact assessments.
+  - Patient PII is stored exclusively in Dataverse and is not logged in external systems or ungoverned storage.
+- **Compliance Considerations**
+  - Data is hosted in approved Azure regions aligned with POPIA/GDPR/HIPAA-equivalent requirements.
+  - AI prompts and responses are handled via secure channels, with minimal PII sent to external services and, where available, using Azure OpenAI with enterprise data isolation.
+- **Auditability**
+  - All key changes (summaries, diagnoses, signatures, statuses) are logged in the Audit/Logs table to support compliance, medico-legal reviews, and internal governance.
+- **Data Quality & Standardization**
+  - Use of controlled vocabularies and templates where possible (e.g., standardized form templates, reason lists) to support consistent reporting.</div>
+                            </div>
+                        </div><div class="section"><h2>5. Data Architecture</h2>
+                            <div class="subsection">
+                                <h4>Key data entities and relationships</h4>
+                                <div class="content">Authentication and authorization will be implemented using Microsoft’s identity platform and Power Platform security capabilities:
+
+- **Authentication**
+  - Internal users (doctors, admin/staff, approvers) authenticate via Azure AD/Entra ID using their corporate credentials, with support for MFA and conditional access.
+  - External patients access Power Pages using short-lived, tokenized URLs linked to specific Consultation/Patient Form records; no persistent patient accounts are required for the initial phase.
+- **Authorization & Roles**
+  - Dataverse security roles define permissions for:
+    - Doctor: Create/Read/Update consultations, view their own patients, trigger AI flows, view documents.
+    - Admin/Staff: Manage patients, templates, monitor AI queue, handle exceptions, manage documents.
+    - Approver: Review and approve AI-generated summaries/documents prior to patient sign-off.
+    - System Admin/IT: Full administrative access for configuration, monitoring, and troubleshooting.
+  - Field-level security is configured for particularly sensitive data if required.
+- **Access Controls**
+  - Power Pages exploits Web Roles and table permissions to ensure patients can only access data linked to their specific consultation/form via secure tokens.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Data flow and lifecycle</h4>
+                                <div class="content">Data protection and encryption measures are aligned with industry best practices and regulatory requirements:
+
+- **Encryption in Transit**
+  - All user interactions occur over HTTPS/TLS 1.2+ (Power Apps, Power Pages, Azure services).
+  - API calls from Power Automate to Azure AI services are secured using managed connectors and OAuth-based tokens.
+- **Encryption at Rest**
+  - Dataverse data is encrypted at rest using Microsoft-managed keys; support for customer-managed keys (CMK) can be considered if required.
+  - Azure Blob Storage and other Azure resources are configured with encryption at rest.
+- **Secrets Management**
+  - API keys and secrets (e.g., Speech-to-Text, OpenAI keys, e-signature integration keys) are stored in Azure Key Vault, referenced from Power Automate and custom connectors.
+- **Data Minimization in AI Calls**
+  - Prompts and payloads sent to Azure OpenAI are limited to necessary context (e.g., transcript, anonymized or pseudonymized data where possible).
+- **Device & Session Security**
+  - Rely on Azure AD Conditional Access and MDM/MAM policies to secure access from corporate devices for internal users.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Storage strategy (structured vs. unstructured, retention)</h4>
+                                <div class="content">The solution must comply with relevant healthcare, privacy, and data protection regulations in Cogent’s operating jurisdictions:
+
+- **Healthcare Regulations (e.g., HIPAA-equivalent, local health acts)**
+  - Ensure PHI/PII is handled only in approved environments and logged with audit trails for access and modification.
+  - Leverage Microsoft’s compliance attestations for Power Platform and Azure (HIPAA, ISO 27001, SOC 2, etc.).
+- **Data Protection (POPIA/GDPR)**
+  - Implement lawful basis for processing patient data (e.g., consent, legitimate interest, provision of care).
+  - Provide mechanisms for data subject rights (access, rectification, deletion) via internal administrative processes.
+  - Store data in regionally compliant data centers as defined by Cogent.
+- **AI Governance**
+  - Align with responsible AI guidelines: human-in-the-loop review, transparency that AI is used, documented limitations.
+  - Restrict AI usage to summarization and extraction; avoid diagnostic decision-making in this phase.
+- **Record Retention & Legal Hold**
+  - Implement retention rules and the ability to place records on legal hold if required by compliance or litigation.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Data governance, privacy, and compliance considerations</h4>
+                                <div class="content">Security and compliance are enforced through layered monitoring and audit capabilities:
+
+- **Application & Data Auditing**
+  - Dataverse auditing enabled on key tables (Patients, Consultations, Patient Forms, Documents, Settings) and critical fields.
+  - Custom Audit/Logs table records high-level business events (status changes, AI summary updates, signature events).
+- **Operational Monitoring**
+  - Power Automate run history and alerts to monitor success/failure of AI flows, PDF generation, and notification steps.
+  - Azure Monitor and Application Insights used to capture telemetry from Azure AI services, including latency and error rates.
+- **Security Monitoring**
+  - Azure AD sign-in logs and conditional access reports for anomalous access patterns.
+  - Optional integration into a SIEM/SOC environment using Microsoft Sentinel or equivalent for advanced threat detection.
+- **Review & Governance**
+  - Periodic access reviews and security role audits to ensure least privilege.
+  - Regular reporting on AI usage, errors, and exception handling to governance forums.</div>
+                            </div>
+                        </div><div class="section"><h2>6. Security and Compliance</h2>
+                            <div class="subsection">
+                                <h4>Authentication and authorization methods</h4>
+                                <div class="content">The environment strategy separates development, testing, and production to maintain quality and control:
+
+- **Development Environment**
+  - Used by makers and developers for building Power Apps, Power Pages, Dataverse tables, and Power Automate flows.
+  - Connected to non-production Azure resources and test AI keys.
+- **Test/UAT Environment**
+  - Mirrors production configuration as closely as possible.
+  - Used for functional, integration, security, and performance testing, as well as user acceptance.
+  - Contains anonymized or synthetic data.
+- **Production Environment**
+  - Locked down; only approved solutions and configurations are deployed here.
+  - Houses live patient and consultation data.
+- **Optional Sandbox/Training Environment**
+  - For training and experimentation, seeded with fictional data to allow clinicians to become familiar with the system.
+Environment promotion is managed via solution packages and ALM pipelines.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Data protection and encryption standards</h4>
+                                <div class="content">Environments will be isolated and managed to ensure safety, performance, and compliance:
+
+- **Logical Isolation**
+  - Separate Power Platform environments for Dev/Test/Prod, each with distinct Dataverse databases.
+  - Separate Azure resource groups and subscriptions per environment where feasible.
+- **Security & Permissions**
+  - Makers and developers granted elevated roles only in Dev; restricted access in Test and Production.
+  - Production access for admins tightly controlled; clinicians have no access to Dev/Test.
+- **Data Isolation**
+  - No direct copying of production patient data into non-production environments; anonymization/synthetic data used for testing.
+- **Performance & Quotas**
+  - Monitor API calls, storage consumption, and flow runs per environment to avoid breaching platform quotas.
+- **Configuration Management**
+  - Central Settings table controlling environment-specific parameters (API endpoints, keys references, feature flags), with values managed per environment.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Regulatory and compliance requirements (POPI, GDPR, HIPAA, etc.)</h4>
+                                <div class="content">A robust CI/CD approach using Power Platform ALM capabilities and Azure DevOps (or GitHub) will be adopted:
+
+- **Source Control**
+  - Solutions (apps, flows, tables, pages) are packaged and stored in a version-controlled repository.
+- **Build Pipeline**
+  - Automated export of unmanaged solutions from Dev, conversion to managed solutions, and validation checks (solution checker, static analysis where applicable).
+- **Release Pipeline**
+  - Controlled deployment of managed solutions from Dev → Test → Production with approvals and environment variables.
+- **Automation of Configuration**
+  - Use of environment variables, connection references, and configuration data (Settings table) to avoid manual steps.
+- **Rollback & Versioning**
+  - Ability to roll back to previous managed solution versions if defects are found in production.
+- **Testing**
+  - Automated regression tests for critical flows where feasible, supplemented by documented manual test cases for clinical workflows.</div>
+                            </div>
+                        </div><div class="section"><h2>7. Environment Strategy</h2>
+                            <div class="subsection">
+                                <h4>Development, test, UAT, and production environments</h4>
+                                <div class="content">Internal system integrations primarily involve components within the Microsoft ecosystem and Cogent’s core platforms:
+
+- **Power Platform Internal Integrations**
+  - Model-driven app, canvas app, and Power Pages all interact with the same Dataverse tables, ensuring a single source of truth.
+  - Power Automate flows are triggered by Dataverse events and user actions from apps.
+- **Document Management**
+  - Integration with SharePoint or Dataverse file storage for storing PDFs and supporting attachments.
+- **Identity & Access**
+  - Azure AD/Entra ID providing SSO and role-based access across all internal apps.
+- **Monitoring & Logging**
+  - Integration with Azure Monitor/Application Insights for telemetry.
+- **Optional Line-of-Business Integrations**
+  - Future integration points with Cogent’s existing practice management, billing, or EMR systems via Dataverse connectors or custom APIs.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Environment isolation and management</h4>
+                                <div class="content">The solution depends on several external or platform APIs and services:
+
+- **Azure Speech-to-Text API**
+  - Consumes audio files from Dataverse or Blob Storage and returns text transcripts.
+- **Azure OpenAI API (GPT-4o)**
+  - Accepts transcripts and structured prompts to produce summaries and extracted clinical fields.
+- **Email / Notification Services**
+  - Microsoft 365 Outlook or Exchange Online connectors to send patient emails with secure links and clinician notifications.
+- **e-Signature Providers**
+  - DocuSign, Adobe Sign, or Power Automate Approvals to capture electronic signatures; integrated via standard connectors or custom APIs.
+- **Optional SMS Provider**
+  - For sending consultation link notifications via SMS where allowed, using a third-party SMS gateway connector.
+External dependencies will be catalogued, and SLAs and limits (rate limits, quotas) will be documented for operational planning.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Deployment pipeline overview (CI/CD)</h4>
+                                <div class="content">Integration patterns are chosen to balance responsiveness, reliability, and resilience:
+
+- **Synchronous Patterns**
+  - Used where users expect immediate feedback, such as generating secure links or loading data from Dataverse in apps.
+  - Limited, short-running AI operations may be synchronous if within acceptable latency.
+- **Asynchronous Patterns**
+  - Long-running or compute-intensive operations (e.g., transcription, summarization, PDF generation) are handled via queued Power Automate flows and the AI Processing Queue.
+  - Users see status indicators (e.g., Draft → Waiting → Ready to Sign) rather than blocking UI.
+- **Event-Driven Patterns**
+  - Dataverse events (record created/updated) trigger flows for AI processing, patient notifications, and escalations.
+  - Scheduled flows periodically scan for uncompleted forms, AI failures, or delayed signatures and notify admins/doctors.
+- **Resilience & Retry**
+  - Flows incorporate retry policies, exception handling branches, and logging to the AI Processing Queue and Audit logs for failed or partial integrations.
+- **Security Controls**
+  - All integrations use secure, authenticated connectors with principle of least privilege and no direct exposure of secrets in code.</div>
+                            </div>
+                        </div><div class="section"><h2>8. Integration Strategy</h2>
+                            <div class="subsection">
+                                <h4>Internal systems integration</h4>
+                                <div class="content">Solution governance defines clear ownership and responsibilities across roles:
+
+- **Doctors**
+  - Responsible for initiating and managing consultations, recording voice notes, validating AI summaries, and approving documents before patient engagement.
+- **Admin / Staff**
+  - Own day-to-day operational management: patient record administration, template management, monitoring AI queues, managing exceptions, and first-line support.
+- **Approvers (Internal Reviewers)**
+  - Provide an additional quality-control step by reviewing and approving AI-generated summaries where required by policy.
+- **System Administrators / IT**
+  - Manage environments, security roles, integrations, and platform-level configuration; coordinate with Microsoft support as needed.
+- **Business Owners / Clinical Leadership**
+  - Set policies for usage, retention, and quality; approve template designs and workflows.
+- **External Partners (if any)**
+  - Restricted roles for vendors providing support on configuration or AI tuning, governed via contracts and NDAs.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>External systems/API dependencies</h4>
+                                <div class="content">Change management will follow structured processes to minimize risk and ensure adoption:
+
+- **Governance Board**
+  - A cross-functional steering group (IT, clinical leadership, compliance) approves major changes and enhancements.
+- **Release Management**
+  - Features developed in Dev, validated in Test/UAT, and promoted to Production via controlled releases.
+- **Impact Assessment**
+  - Each change assessed for clinical, legal, and operational impact; high-risk changes require additional sign-off.
+- **Training & Communication**
+  - Training materials, quick-reference guides, and short videos provided for doctors and staff.
+  - Release notes and change summaries communicated ahead of go-lives.
+- **Configuration vs. Customization**
+  - Preference for configuration, templates, and low-code approaches; custom code introduced only when necessary and fully documented.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Integration patterns (synchronous, asynchronous, event-driven)</h4>
+                                <div class="content">Monitoring, reporting, and analytics will provide visibility of usage, performance, and outcomes:
+
+- **Operational Dashboards**
+  - Model-driven app dashboards showing:
+    - Pending consultations and their statuses.
+    - AI processing queue (successful, in-progress, failed).
+    - Forms awaiting patient action and overdue signatures.
+- **Exception & Error Reporting**
+  - Dedicated views or dashboards for AI errors and failed flows, with ability to retry.
+- **Performance & Adoption Metrics**
+  - Key KPIs such as average time from consultation to completed document, number of AI-assisted summaries per doctor, form completion rates, and error rates.
+- **Analytics Foundation**
+  - Enable export to data lake / Power BI via Dataverse connectors for deeper analytics in subsequent phases.
+- **Compliance Reporting**
+  - Reports on audit events (e.g., who modified summaries, when signatures were captured) to support internal and external audits.</div>
+                            </div>
+                        </div><div class="section"><h2>9. Solution Governance</h2>
+                            <div class="subsection">
+                                <h4>Roles and responsibilities (admins, makers, users, external partners)</h4>
+                                <div class="content">Licensing requirements will depend on user volumes and selected Microsoft and third-party components. At a high level:
+
+- **Microsoft Licenses**
+  - Power Apps licenses (per app or per user) for internal users accessing the model-driven and optional canvas apps.
+  - Power Pages capacity for external patient access and form submissions.
+  - Dataverse storage capacity (database, file, log) based on expected consultation and document volumes.
+- **Azure Services**
+  - Azure Speech-to-Text consumption-based charges (per audio minute processed).
+  - Azure OpenAI GPT-4o consumption (per token or per 1K tokens, depending on pricing model).
+  - Azure Blob Storage for audio files and long-term storage, if used.
+  - Azure Key Vault, Monitor/App Insights (modest additional costs).
+- **e-Signature**
+  - DocuSign/Adobe Sign license plans or Power Automate Approvals capacity depending on the chosen approach.
+- **Optional SMS/Notification Services**
+  - Third-party SMS gateway costs if SMS is used in addition to email.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Change management approach</h4>
+                                <div class="content">Estimated subscription and one-time costs (indicative, to be refined during detailed design and vendor quoting):
+
+- **Initial Implementation Costs (One-time)**
+  - Solution design, configuration, and testing.
+  - Template creation (forms, Word/PDF documents).
+  - Change management, training, and initial onboarding.
+- **Recurring Subscription Costs**
+  - Power Apps and Power Pages subscriptions based on user counts (doctors, admin/staff, approximate patient volumes).
+  - Azure AI usage (Speech-to-Text and OpenAI) scaled with number and length of consultations.
+  - Storage costs for Dataverse and Azure Blob (audio files, PDFs, logs).
+  - e-signature platform subscription if using a third-party provider.
+- **Support & Maintenance**
+  - Ongoing support contract or internal team allocation for enhancements, monitoring, and incident response.
+A detailed TCO model will be developed, using conservative assumptions to avoid underestimating AI and storage usage.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Monitoring, reporting, and analytics strategy</h4>
+                                <div class="content">Cost optimization strategies will be embedded into the design and operational model:
+
+- **AI Usage Optimization**
+  - Encourage doctors to limit recording length to clinically necessary segments.
+  - Batch or throttle AI processing where appropriate to align with cost and quota constraints.
+- **Storage Optimization**
+  - Use Azure Blob Storage rather than Dataverse for large audio and long-term archives.
+  - Implement retention and archival policies to purge or compress older non-essential data (e.g., raw audio after a defined period once transcripts and documents are finalized).
+- **Licensing Strategy**
+  - Start with per-app or capacity-based licenses that match projected usage; adjust as adoption grows.
+  - Reuse existing Microsoft 365, Power Platform, and Azure entitlements within Cogent where permitted.
+- **Scalable Rollout**
+  - Begin with a pilot group of clinicians and gradually expand, allowing licensing and infrastructure to scale in line with actual usage.
+- **Operational Efficiency**
+  - Automate as many support and monitoring tasks as possible to reduce manual operational overhead.</div>
+                            </div>
+                        </div><div class="section"><h2>10. Licensing and Cost Overview</h2>
+                            <div class="subsection">
+                                <h4>Required licenses per component (applications, platforms, add-ons)</h4>
+                                <div class="content">Key technical risks include:
+
+- **AI Accuracy & Clinical Appropriateness**
+  - Risk that AI-generated summaries might omit critical details or misrepresent nuances from the consultation.
+- **Service Availability & Latency**
+  - Dependence on cloud AI services (Speech-to-Text, OpenAI) which may experience outages or increased latency.
+- **Scalability & Performance**
+  - High volumes of concurrent consultations could stress Power Automate, Dataverse, and AI APIs.
+- **Integration & Dependency Failures**
+  - Failures or throttling in external services (e-signature provider, email, SMS) impacting workflow completion.
+- **Security Vulnerabilities**
+  - Misconfiguration of access rights or exposed secrets could lead to unauthorized access to sensitive data.
+- **Vendor or Model Changes**
+  - Changes to AI model behavior or pricing by the provider impacting performance, cost, or reliability.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Estimated subscription or one-time costs</h4>
+                                <div class="content">Operational risks focus on adoption, process alignment, and day-to-day management:
+
+- **User Adoption & Change Fatigue**
+  - Doctors and staff may resist changing their existing documentation practices.
+- **Process Misalignment**
+  - The digital workflow might not fully align with clinical realities, causing workarounds or shadow systems.
+- **Training & Competency**
+  - Insufficient training may lead to incorrect usage, misinterpretation of AI outputs, or inconsistent data entry.
+- **Governance & Oversight**
+  - Lack of clear ownership or governance could result in uncontrolled template changes or security drift.
+- **Operational Monitoring Gaps**
+  - Without strong monitoring, AI failures, delayed signatures, or backlog growth may go unnoticed.
+- **Regulatory/Legal Exposure**
+  - Inadequate consent capture, audit trails, or record retention might expose Cogent to compliance or medico-legal risks.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Cost optimization strategies</h4>
+                                <div class="content">Mitigation strategies and contingency plans include:
+
+- **Human-in-the-Loop Controls**
+  - Doctors must review and approve all AI-generated summaries and documents before they are shared with patients or filed; clear UI cues that content is AI-assisted.
+- **Robust Error Handling & Retries**
+  - Power Automate flows implement retry policies, graceful degradation, and clear error logging into the AI Processing Queue and Audit logs.
+  - Fallback procedures documented for periods when AI services are unavailable (e.g., manual note entry, delayed summarization).
+- **Performance & Load Testing**
+  - Pre-production testing to validate solution behavior under peak loads; adjust throttling, batching, and infrastructure sizing.
+- **Strong Governance & Training**
+  - Governance board to approve templates and process changes; comprehensive training program and onboarding for all user groups.
+- **Monitoring & Alerts**
+  - Alerts configured for spikes in AI errors, growing queues, or unusually long cycle times.
+- **Compliance by Design**
+  - Early involvement of legal/compliance teams, documented DPIA/PIA, and periodic audits to ensure ongoing adherence to regulations.
+- **Vendor Risk Management**
+  - Contractual SLAs for critical services and contingency plans (alternative models/providers) if primary services become unsuitable.</div>
+                            </div>
+                        </div><div class="section"><h2>11. Risks and Mitigation</h2>
+                            <div class="subsection">
+                                <h4>Technical risks (dependencies, scalability, performance)</h4>
+                                <div class="content">The implementation roadmap will be structured into phased deliveries to manage risk and ensure value realization:
+
+- **Phase 0 – Discovery & Design (2–4 weeks)**
+  - Detailed requirements gathering with doctors, staff, and compliance teams.
+  - Finalization of data model, workflows, templates, and AI prompt design.
+  - Technical design, security review, and architecture sign-off.
+- **Phase 1 – Foundation Build (6–8 weeks)**
+  - Set up Dev/Test/Prod environments, Dataverse tables, core model-driven app, initial Power Pages, and baseline Power Automate flows.
+  - Integrate with Azure Speech-to-Text and Azure OpenAI for transcription and summarization.
+  - Implement basic dashboards and logging.
+- **Phase 2 – Pilot Rollout (4–6 weeks)**
+  - Onboard a small group of clinics/doctors.
+  - Gather feedback, refine templates, AI prompts, and forms.
+  - Adjust performance, usability, and governance controls.
+- **Phase 3 – Scale-Out & Optimization (ongoing)**
+  - Extend to additional specialties and sites; enhance monitoring, analytics, and automation.
+  - Consider deeper integrations with EMR/billing systems and additional AI capabilities.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Operational risks (maintenance, adoption)</h4>
+                                <div class="content">Key dependencies and prerequisites include:
+
+- **Technical Foundations**
+  - Availability of required Power Platform and Azure subscriptions and resource provisioning in the chosen region.
+  - Confirmed Azure AD/Entra ID configuration (users, groups, security roles) for internal staff.
+  - Approval and provisioning of Azure OpenAI and Speech-to-Text services within Cogent’s tenant.
+- **Organizational Readiness**
+  - Agreement on clinical workflows, documentation standards, and template contents.
+  - Identification of pilot clinics, champion users, and governance owners.
+  - Completion of security and compliance assessments (e.g., DPIA/PIA, threat modeling).
+- **Third-Party Services**
+  - Selection and procurement of e-signature provider if using DocuSign/Adobe Sign.
+  - Optional SMS gateway selection and configuration.
+- **Data & Content**
+  - Preparation of initial form templates, consent text, and standard wording for summaries/letters where applicable.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Mitigation strategies and contingency plans</h4>
+                                <div class="content">Timelines and deliverables will be formalized in a project plan; indicative targets are:
+
+- **By End of Discovery (Phase 0)**
+  - Approved architecture solution document and security design.
+  - Confirmed scope, success metrics, and pilot cohort.
+- **By End of Foundation Build (Phase 1)**
+  - Working prototype environment with:
+    - Core Dataverse tables and relationships.
+    - Model-driven app for doctors/admin.
+    - Initial Power Pages forms for patient intake/consent.
+    - AI transcription and summarization flows integrated and tested with sample data.
+- **By End of Pilot (Phase 2)**
+  - Validated solution in production for a limited group of users.
+  - Training completed for pilot clinicians and staff.
+  - Initial performance and adoption metrics captured, with documented improvements and backlog of enhancements.
+- **Ongoing (Phase 3+)**
+  - Incremental releases adding features (advanced dashboards, new templates, deeper integrations).
+  - Periodic roadmap reviews with stakeholders to prioritize enhancements and regional rollouts.</div>
+                            </div>
+                        </div><div class="section"><h2>12. Roadmap / Next Steps</h2>
+                            <div class="subsection">
+                                <h4>Implementation phases and milestones</h4>
+                                <div class="content">The appendices should include one or more high-fidelity architecture diagrams that expand on the high-level overview:
+
+- **Logical Architecture Diagram**
+  - Depicts all major components: Power Apps (model-driven, canvas), Power Pages, Dataverse entities, Power Automate flows, Azure services (OpenAI, Speech-to-Text, Blob, Key Vault, Monitor), e-sign providers, and email/SMS services.
+  - Shows user groups (doctors, admin/staff, patients, approvers) and their interaction paths.
+- **Deployment/Environment Diagram**
+  - Illustrates Dev/Test/Prod environments, associated Azure resource groups, and connectivity (including optional VNets/private endpoints).
+- **Security Architecture View**
+  - Highlights authentication flows, roles, and data access boundaries between internal and external users.
+Each diagram should be produced in a standard tool (e.g., Visio, Draw.io) using clear icons and legends, and referenced in the main document.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Key dependencies and prerequisites</h4>
+                                <div class="content">Data flow diagrams (DFDs) should detail the end-to-end movement of information across key scenarios:
+
+- **Consultation to Summary Flow**
+  - Doctor records voice → audio stored (Dataverse/Blob) → Power Automate triggers → Speech-to-Text → transcript saved → OpenAI summarization/extraction → summary and fields saved to Consultation → AI Processing Queue updated.
+- **Patient Form & Signature Flow**
+  - Consultation status set to Waiting for Forms → short-lived link generated → email/SMS to patient → patient completes Power Pages forms → Patient Forms and signature saved → status updated to Ready to Sign → doctor notified → final signature/approval → Completed → PDF generated and stored.
+- **Error Handling & Monitoring Flow**
+  - AI or document generation failure → AI Processing Queue updated with error → error surfaced on AI Error Queue dashboard → admin/staff retry or escalate.
+DFDs should clearly indicate data stores, external entities, and processes, with data classifications (e.g., PII/PHI) where relevant.</div>
+                            </div>
+                        
+                            <div class="subsection">
+                                <h4>Timelines and deliverables</h4>
+                                <div class="content">This appendix should document API and integration details to support implementation and maintenance:
+
+- **Azure Speech-to-Text**
+  - Endpoints, authentication method (Azure AD or key), expected audio formats, max file sizes, and latency assumptions.
+- **Azure OpenAI GPT-4o**
+  - Model names, prompt patterns, token limits, temperature and other key parameters, and error/timeout handling rules.
+- **e-Signature Integration**
+  - Connectors used (DocuSign, Adobe Sign, or Power Automate Approvals), templates configuration, callback or webhook behavior for completed signatures.
+- **Notification Services**
+  - Email connectors and templates (subject, body placeholders), optional SMS gateway details.
+- **Custom Connectors (if any)**
+  - Definition, security configuration, and versioning strategy.
+For each integration, include sample requests/responses (redacted of PII) and error code handling strategies.</div>
+                            </div>
+                        </div><div class="section"><h2>13. Appendices / Supporting Materials</h2></div>
+</body>
+</html>
